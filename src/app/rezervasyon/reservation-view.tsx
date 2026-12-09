@@ -19,7 +19,7 @@ import {
   ShieldCheck,
   UtensilsCrossed,
 } from "lucide-react";
-import { displayAddress, displayPhone, mapsUrl, openingHours, phoneE164, siteUrl, telUrl } from "../seo";
+import { displayAddress, displayPhone, mapsUrl, openingHours, phoneE164, siteUrl, telUrl, whatsappUrlFor } from "../seo";
 import type { SiteLocale } from "../home-localization";
 import { trackBookingLead, trackEvent } from "../analytics";
 import { englishReservationFaqItems, reservationFaqItems } from "./reservation-content";
@@ -167,11 +167,6 @@ export function ReservationView({
     }
     setIsSubmitting(true);
 
-    // Open synchronously while the submit click still carries user activation.
-    // Some mobile browsers block a new WhatsApp tab after the API await.
-    const whatsappWindow = window.open("", "_blank");
-    if (whatsappWindow) whatsappWindow.opener = null;
-
     const formattedDate = date ? date.split("-").reverse().join(".") : "";
     const serviceLabel =
       serviceType === "cafe"
@@ -208,7 +203,6 @@ export function ReservationView({
       });
 
       if (res.status === 400) {
-        whatsappWindow?.close();
         setFormError(isEnglish
           ? "Check your name, phone, date and time. Please choose a future time in Istanbul."
           : "Ad, telefon, tarih ve saati kontrol edin. İstanbul saatine göre gelecekteki bir saat seçin.");
@@ -290,15 +284,6 @@ Müsaitlik durumunu teyit edebilir misiniz? Teşekkürler.`;
 
     const cleanPhone = phoneE164.replace("+", "");
     const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
-
-    if (whatsappWindow && !whatsappWindow.closed) {
-      whatsappWindow.location.replace(whatsappUrl);
-    } else {
-      setTimeout(() => {
-        window.location.assign(whatsappUrl);
-      }, 250);
-    }
-
     const finalIcsUrl = createdId ? icsDownloadUrl || `/api/reservations/${createdId}/ics` : "";
 
     setSubmittedData({
@@ -318,6 +303,12 @@ Müsaitlik durumunu teyit edebilir misiniz? Teşekkürler.`;
     });
 
     setIsSubmitting(false);
+
+    // Paint the confirmation state first so returning guests see their reference
+    // and calendar links, then hand off directly without opening a blank white tab.
+    setTimeout(() => {
+      window.location.assign(whatsappUrl);
+    }, 180);
   };
 
   return (
@@ -398,6 +389,31 @@ Müsaitlik durumunu teyit edebilir misiniz? Teşekkürler.`;
             </div>
           </div>
 
+          <div className={styles.quickContactStrip} data-analytics-surface="reservation_quick_bar">
+            <a
+              href={whatsappUrlFor(locale)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${styles.quickContactBtn} ${styles.quickContactWhatsapp}`}
+            >
+              <MessageCircle size={16} aria-hidden="true" />
+              <span>{isEnglish ? "Ask on WhatsApp" : "WhatsApp'tan Sor"}</span>
+            </a>
+            <a href={telUrl} className={styles.quickContactBtn}>
+              <Phone size={15} aria-hidden="true" />
+              <span>{isEnglish ? "Call Now" : "Hemen Ara"}</span>
+            </a>
+            <a
+              href={mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.quickContactBtn}
+            >
+              <MapPin size={15} aria-hidden="true" />
+              <span>{isEnglish ? "Directions" : "Yol Tarifi"}</span>
+            </a>
+          </div>
+
           {submittedData ? (
             <div className={styles.successCard} role="status" aria-live="polite">
               <div className={styles.successIcon} aria-hidden="true">
@@ -419,7 +435,8 @@ Müsaitlik durumunu teyit edebilir misiniz? Teşekkürler.`;
               </p>
 
               <a href={submittedData.whatsappUrl} target="_blank" rel="noopener noreferrer"
-                className={styles.appleBtn} data-analytics-surface="reservation_recovery">
+                className={styles.appleBtn} data-analytics-surface="reservation_recovery"
+                data-analytics-skip-whatsapp-conversion="true">
                 <MessageCircle size={18} aria-hidden="true" />
                 {isEnglish ? "Open my WhatsApp request" : "WhatsApp talebimi aç"}
               </a>
@@ -518,7 +535,7 @@ Müsaitlik durumunu teyit edebilir misiniz? Teşekkürler.`;
                     </div>;
                   })}
                   <Link href={isEnglish ? "/en/menu#serpme-fix-menu" : "/menu#serpme-fix-menu"}>{isEnglish ? "Compare contents & included drinks" : "İçerikleri ve dahil içecekleri karşılaştır"} →</Link>
-                  <p>{isEnglish ? "Extras are separate. Confirm any service or cover charge before ordering." : "Ekstralar ayrıdır. Varsa servis/kuver ücretini sipariş öncesinde teyit edin."}</p>
+                  <p>{isEnglish ? "All current TRY prices are listed transparently on our live menu; extras are ordered separately." : "Güncel TL fiyatları menüde şeffafça listelenir; ekstralar ayrıca sipariş edilir."}</p>
                 </aside>
               )}
               {formError && <p role="alert" className={styles.formHint}>{formError}</p>}

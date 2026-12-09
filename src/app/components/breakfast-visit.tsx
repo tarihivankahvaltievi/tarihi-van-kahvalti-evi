@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getPublicMenuData } from "../menu/public-menu-data";
 import { localizeMenuData, localizeMenuDate } from "../menu/menu-localization";
 import { breakfastSubtotal } from "../menu/menu-price";
-import { openingHours } from "../seo";
+import { openingHours, whatsappUrlFor } from "../seo";
 import type { SiteLocale } from "../home-localization";
 import styles from "./breakfast-visit.module.css";
 
@@ -34,6 +34,9 @@ export async function BreakfastVisit({ locale }: { locale: SiteLocale }) {
             {isEn ? "Request a table" : "Masa talebi gönder"} →
           </Link>
           <p className={styles.note}>{isEn ? "Send your WhatsApp message; the restaurant confirms availability." : "WhatsApp mesajınızı gönderin; masa uygunluğunu ekibimiz teyit etsin."}</p>
+          <a href={whatsappUrlFor(locale)} target="_blank" rel="noopener noreferrer" className={styles.link} data-analytics-surface="home_breakfast">
+            {isEn ? "Ask directly on WhatsApp" : "WhatsApp’tan doğrudan sor"} →
+          </a>
           <Link href={isEn ? "/en/location" : "/konum"} className={styles.link}>{isEn ? "Walking directions & address" : "Yürüyüş rotası ve adres"} →</Link>
         </div>
         <div>
@@ -54,8 +57,8 @@ export async function BreakfastVisit({ locale }: { locale: SiteLocale }) {
               </Link>
             </article>
           ))}
-          <p className={styles.note}>{isEn ? "Prices in Turkish lira (TRY). Extras are separate. Confirm availability and any service or cover charge before ordering."
-            : "Fiyatlar Türk lirası (TL). Ekstralar ayrıdır. Ürün uygunluğunu ve varsa servis/kuver koşullarını sipariş öncesinde teyit edin."}</p>
+          <p className={styles.note}>{isEn ? "Prices in Turkish lira (TRY). Extras are ordered separately and listed transparently on our live menu."
+            : "Fiyatlar Türk lirası (TL). Ekstralar ayrıca sipariş edilir ve güncel menüde şeffafça listelenir."}</p>
           {data.lastUpdated && <p className={styles.note}>{isEn ? "Menu record updated" : "Menü kaydı güncelleme"}: {localizeMenuDate(locale, data.lastUpdated)}</p>}
           <Link href={menuPath} className={styles.link}>{isEn ? "View the full English menu" : "Tüm menüyü incele"} →</Link>
         </div>

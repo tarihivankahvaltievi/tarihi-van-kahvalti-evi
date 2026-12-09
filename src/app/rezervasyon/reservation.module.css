@@ -795,12 +795,12 @@ a.infoPill:hover {
   .page { padding-top: 5.65rem; padding-bottom: 4rem; }
   .container { width: 100%; }
   .glassCard { border-radius: 0; box-shadow: none; }
-  .introPanel { min-height: 260px; }
-  .introContent { inset: auto 1.25rem 1.35rem; }
-  .introLocation { margin-bottom: 0.6rem; font-size: 0.76rem; }
-  .brandTitle { max-width: 10ch; font-size: clamp(2rem, 10.5vw, 2.8rem); }
-  .introText { max-width: 36ch; margin-top: 0.7rem; font-size: 0.82rem; line-height: 1.45; }
-  .introFacts { margin-top: 0.8rem; font-size: 0.7rem; }
+  .introPanel { min-height: 185px; }
+  .introContent { inset: auto 1.25rem 1.05rem; }
+  .introLocation { margin-bottom: 0.4rem; font-size: 0.74rem; }
+  .brandTitle { max-width: 14ch; font-size: clamp(1.65rem, 8.2vw, 2.25rem); }
+  .introText { max-width: 40ch; margin-top: 0.45rem; font-size: 0.8rem; line-height: 1.4; }
+  .introFacts { margin-top: 0.55rem; font-size: 0.68rem; }
 
   .cardHeader {
     flex-direction: column;
@@ -864,8 +864,70 @@ a.infoPill:hover {
   .submitBtn:hover:not(:disabled) { transform: none; }
 }
 
-.breakfastPrices { padding: 14px 0; border-block: 1px solid #c7b6a5; color: #402021; font: 400 14px/1.55 "Causten", system-ui, sans-serif; }
+.breakfastPrices { padding: 12px 0; border-block: 1px solid #c7b6a5; color: #402021; font: 400 13.5px/1.5 "Causten", system-ui, sans-serif; }
 .breakfastPrices p { margin: 4px 0; }
-.breakfastPrices > div + div { margin-top: 10px; }
+.breakfastPrices > div + div { margin-top: 8px; }
 .breakfastPrices a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .breakfastPrices a:focus-visible { outline: 2px solid #8f171a; outline-offset: 3px; }
+
+.quickContactStrip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+  padding: 0.85rem 2rem;
+  border-bottom: 1px solid var(--res-line);
+  background: #faf7f5;
+}
+
+.quickContactBtn {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid #d5c7be;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #402021;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  text-align: center;
+  transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.quickContactBtn:hover {
+  border-color: #801a22;
+  background: #fdf6f1;
+}
+
+.quickContactBtn:focus-visible {
+  outline: 3px solid rgba(128, 26, 34, 0.28);
+  outline-offset: 2px;
+}
+
+.quickContactWhatsapp {
+  border-color: #1c8549;
+  background: #1f9d55;
+  color: #ffffff;
+}
+
+.quickContactWhatsapp:hover {
+  border-color: #166e3b;
+  background: #188246;
+  color: #ffffff;
+}
+
+@media (max-width: 620px) {
+  .quickContactStrip {
+    padding: 0.75rem 1.2rem;
+    gap: 0.45rem;
+  }
+
+  .quickContactBtn {
+    font-size: 0.72rem;
+    padding: 0.45rem 0.4rem;
+    gap: 0.28rem;
+  }
+}

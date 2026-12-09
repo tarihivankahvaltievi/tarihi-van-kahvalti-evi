@@ -10,8 +10,9 @@ import {
   type ReactNode,
 } from "react";
 import { MessageCircle } from "lucide-react";
-import { whatsappUrl } from "./seo";
+import { whatsappUrlFor } from "./seo";
 import { messagesFor, type SiteLocale } from "./home-localization";
+import { MobileActionBar } from "./components/mobile-action-bar";
 
 export type PageNavigation = {
   language: string;
@@ -307,6 +308,18 @@ export default function ClientPage({ children, locale = "tr", navigation }: {
               </ul>
 
               <div className="nav-actions-mobile">
+                {!navigation && (
+                  <Link
+                    className="nav-language-mobile"
+                    href={alternateHref}
+                    hrefLang={locale === "en" ? "tr" : "en"}
+                    lang={locale === "en" ? "tr" : "en"}
+                    aria-label={messages.alternateLanguageLabel}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    {locale === "en" ? "TR" : "EN"}
+                  </Link>
+                )}
                 <button
                   ref={menuButtonRef}
                   type="button"
@@ -425,7 +438,7 @@ export default function ClientPage({ children, locale = "tr", navigation }: {
                   <span>{locale === "en" ? "Türkçe versiyona geç (TR)" : "Switch to English (EN)"}</span>
                 </Link>
                 <a
-                  href={whatsappUrl}
+                  href={whatsappUrlFor(locale)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mobile-drawer-whatsapp-btn"
@@ -459,6 +472,12 @@ export default function ClientPage({ children, locale = "tr", navigation }: {
         />
 
         {children}
+
+        <MobileActionBar
+          locale={navigation?.language ?? locale}
+          pathname={pathname}
+          hidden={menuOpen}
+        />
       </div>
     </>
   );

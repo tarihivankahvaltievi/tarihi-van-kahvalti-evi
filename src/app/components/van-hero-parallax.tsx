@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { messagesFor, type SiteLocale } from "../home-localization";
-import { mapsUrl, googleMapsSnapshot } from "../seo";
+import { mapsUrl, googleMapsSnapshot, openingHours, whatsappUrlFor } from "../seo";
 
 type HeroSlide = {
   image: string;
@@ -80,7 +80,7 @@ export function VanHeroParallax({ locale = "tr" }: { locale?: SiteLocale }) {
               sizes="100vw"
               quality={75}
               loading="eager"
-              fetchPriority={index === 0 ? "high" : "auto"}
+              fetchPriority={index === 0 ? "high" : undefined}
               onLoad={() => {
                 if (index === currentSlide) setReadySlide(index);
               }}
@@ -99,18 +99,32 @@ export function VanHeroParallax({ locale = "tr" }: { locale?: SiteLocale }) {
 
       <div className="container hero-content">
         <div className="hero-content-inner animate-fade-in">
-          <h1 className="hero-title hero-title-visual">
-            <span className="sr-only">{locale === "en" ? "Turkish breakfast near Taksim · Tarihi Van Kahvaltı Evi" : "Taksim’de serpme kahvaltı · Tarihi Van Kahvaltı Evi"}</span>
-            <Image
-              src="/images/hero-title-lockup-heritage.png"
-              alt=""
-              width={1560}
-              height={560}
-              loading="eager"
-              sizes="(max-width: 768px) 352px, 624px"
-              className="hero-title-lockup-image"
-            />
-          </h1>
+          {locale === "en" ? (
+            <h1 className="hero-title hero-title-en">
+              <span className="hero-title-en-eyebrow">A Family Story Since 1978 · Beyoğlu</span>
+              <span className="hero-title-en-main">Traditional Turkish Breakfast</span>
+              <span className="hero-title-en-sub">Tarihi Van Kahvaltı Evi · Near Taksim Square</span>
+            </h1>
+          ) : (
+            <h1 className="hero-title hero-title-visual">
+              <span className="sr-only">Taksim’de serpme kahvaltı · Tarihi Van Kahvaltı Evi</span>
+              <Image
+                src="/images/hero-title-lockup-heritage.webp"
+                alt=""
+                width={1200}
+                height={431}
+                loading="eager"
+                fetchPriority="high"
+                sizes="(max-width: 768px) 352px, 624px"
+                className="hero-title-lockup-image"
+              />
+            </h1>
+          )}
+          <p className="hero-visit-facts">
+            {locale === "en"
+              ? `Zambak St. No:8, Beyoğlu · Open daily ${openingHours.opens}–${openingHours.closes} · Shared Serpme & Solo Plates`
+              : `Zambak Sk. No:8, Taksim · Her gün ${openingHours.opens}–${openingHours.closes} · Serpme & Tek Kişilik Tabak`}
+          </p>
           <div className="hero-actions">
             <Link href={messages.menuHref} className="btn btn-primary" data-analytics-surface="home_hero">
               {locale === "en" ? "MENU & PRICES" : "MENÜ VE FİYATLAR"}
@@ -123,8 +137,17 @@ export function VanHeroParallax({ locale = "tr" }: { locale?: SiteLocale }) {
               className="btn btn-secondary-hero"
               data-analytics-surface="home_hero"
             >
-              {locale === "en" ? "REQUEST A TABLE" : "MASA TALEBİ GÖNDER"}
+              {locale === "en" ? "REQUEST A TABLE" : "MASA TALEBİ"}
             </Link>
+            <a
+              href={whatsappUrlFor(locale)}
+              className="btn btn-whatsapp-hero"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-analytics-surface="home_hero"
+            >
+              WHATSAPP
+            </a>
           </div>
           <p className="hero-review-source">
             <a href={googleMapsSnapshot.sourceUrl} target="_blank" rel="noopener noreferrer" data-analytics-surface="home_review_source" data-analytics-purpose="review_source">

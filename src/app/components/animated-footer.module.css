@@ -109,6 +109,83 @@
   max-width: 880px;
 }
 
+.footerContactBar {
+  max-width: 820px;
+  margin: 0 auto 32px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(249, 232, 213, 0.18);
+}
+
+.footerVisitMeta {
+  margin: 0 0 14px;
+  color: #f9e8d5;
+  font-family: "Causten", system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.footerActionRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.footerActionBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(249, 232, 213, 0.34);
+  background: rgba(255, 255, 255, 0.09);
+  color: #ffffff;
+  font-family: "Causten", system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+
+.footerActionBtn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: #f9e8d5;
+  transform: translateY(-1px);
+}
+
+.footerActionBtn:focus-visible {
+  outline: 2px solid #f9e8d5;
+  outline-offset: 2px;
+}
+
+.footerWhatsappBtn {
+  background: #1f9d55;
+  border-color: #25b864;
+  color: #ffffff;
+}
+
+.footerWhatsappBtn:hover {
+  background: #188246;
+  border-color: #25b864;
+}
+
+.footerReserveBtn {
+  background: #f9e8d5;
+  border-color: #f9e8d5;
+  color: #3e1f20;
+}
+
+.footerReserveBtn:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #3e1f20;
+}
+
 .footerSocial {
   padding-bottom: 30px;
 }
@@ -196,10 +273,30 @@
 
 
 
+@media (max-width: 900px) {
+  .footer {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+}
+
 @media (max-width: 768px) {
   .footer {
-    padding: 75px 15px 45px;
+    padding: 75px 15px calc(92px + env(safe-area-inset-bottom));
     margin-top: -45px;
+  }
+  .footerContactBar {
+    padding: 14px 12px;
+    margin-bottom: 24px;
+  }
+  .footerActionRow {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .footerActionBtn {
+    width: 100%;
+    padding: 0 10px;
+    font-size: 12.5px;
   }
   .footerVector {
     padding-bottom: 25px;

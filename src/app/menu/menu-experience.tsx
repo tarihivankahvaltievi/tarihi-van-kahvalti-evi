@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X } from "lucide-react";
+import { CalendarCheck2, MapPin, MessageCircle, Phone, X } from "lucide-react";
 import styles from "./menu.module.css";
 import type { MenuCategory, MenuItem } from "./menu-data";
 import { localizeMenuDate, type MenuLocale } from "./menu-localization";
@@ -12,6 +12,7 @@ import { getMenuOrderNote } from "./menu-rules";
 import { getOrderingQuestions } from "./ordering-questions";
 import { OrderingGuide } from "../components/ordering-guide";
 import { trackEvent } from "../analytics";
+import { mapsUrl, openingHours, telUrl, whatsappUrlFor } from "../seo";
 
 export type HamourChapter = {
   id: string;
@@ -357,6 +358,45 @@ export function MenuExperience({
         </div>
 
         <div className={styles.container}>
+          <div className={styles.menuQuickBar} data-analytics-surface="menu_top_bar">
+            <p className={styles.menuQuickMeta}>
+              {isEn
+                ? `Zambak St. No:8, Beyoğlu · Open daily ${openingHours.opens}–${openingHours.closes}`
+                : `Zambak Sk. No:8, Beyoğlu · Her gün ${openingHours.opens}–${openingHours.closes}`}
+            </p>
+            <div className={styles.menuQuickActions}>
+              <a
+                href={whatsappUrlFor(locale)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${styles.menuQuickBtn} ${styles.menuQuickWhatsapp}`}
+              >
+                <MessageCircle size={15} aria-hidden="true" />
+                <span>WhatsApp</span>
+              </a>
+              <a
+                href={mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.menuQuickBtn}
+              >
+                <MapPin size={15} aria-hidden="true" />
+                <span>{isEn ? "Directions" : "Yol Tarifi"}</span>
+              </a>
+              <Link
+                href={isEn ? "/en/rezervasyon" : "/rezervasyon"}
+                className={`${styles.menuQuickBtn} ${styles.menuQuickPrimary}`}
+              >
+                <CalendarCheck2 size={15} aria-hidden="true" />
+                <span>{isEn ? "Request a Table" : "Masa Talebi"}</span>
+              </Link>
+              <a href={telUrl} className={styles.menuQuickBtn}>
+                <Phone size={15} aria-hidden="true" />
+                <span>{isEn ? "Call Us" : "Bizi Ara"}</span>
+              </a>
+            </div>
+          </div>
+
           {/* CATEGORY TABS (.nav-pills) */}
           <p className={styles.menuIntro}>
             {isEn ? "All dishes and prices are listed below in Turkish lira (TRY). Choose a category to jump to it." : "Tüm ürünler ve Türk lirası (TL) fiyatları aşağıda listelenir. İlgili bölüme gitmek için bir kategori seçin."}
@@ -447,13 +487,14 @@ export function MenuExperience({
             {/* Right Scrollable Menu Article (.menu-article) */}
             <div className={styles.menuArticle}>
               <div className={styles.menuArticleScroll}>
-                {orderedCategories.map((category) => {
+                {orderedCategories.map((category, categoryIndex) => {
                   const itemsInSection = initialItems.filter((item) => item.category === category.id);
 
                   if (itemsInSection.length === 0) return null;
+                  const isDeferred = categoryIndex > 0;
 
                   return (
-                    <section key={category.id} id={category.id} className={styles.subSection} aria-labelledby={`category-title-${category.id}`}>
+                    <section key={category.id} id={category.id} className={`${styles.subSection} ${isDeferred ? styles.subSectionDeferred : ""}`} aria-labelledby={`category-title-${category.id}`}>
                       <h2 id={`category-title-${category.id}`} className={styles.subCategoryTitle}>{category.label}</h2>
                       <p className={styles.categoryDescription}>{category.description}</p>
 
@@ -488,6 +529,7 @@ export function MenuExperience({
                                 alt={displayName}
                                 width={72}
                                 height={72}
+                                loading={isDeferred ? "lazy" : undefined}
                               />
                             </div>
 
@@ -587,12 +629,36 @@ export function MenuExperience({
               <p className={styles.section4Text}>
                 {isEn
                   ? "Tarihi Van Kahvaltı Evi brings together centuries-old breakfast traditions, the atmosphere of Beyoğlu, and heartfelt Eastern hospitality to offer an authentic gourmet journey. We invite you to Tarihi Van Kahvaltı Evi to experience memorable moments in this enchanting atmosphere!"
-                  : "Tarihi Van Kahvaltı Evi, asırlık kahvaltı geleneğini, Beyoğlu'nun Beyoğlu atmosferi ve sıcacık misafirperverliğiyle bir araya getirerek özgün bir lezzet deneyimini misafirlerine iftiharla sunuyor. Bu eşsiz atmosferde, keyif dolu anlar yaşamak için sizleri Tarihi Van Kahvaltı Evi'ne bekliyoruz!"}
+                  : "Tarihi Van Kahvaltı Evi, asırlık kahvaltı geleneğini, Beyoğlu'nun tarihi atmosferi ve sıcacık misafirperverliğiyle bir araya getirerek özgün bir lezzet deneyimini misafirlerine iftiharla sunuyor. Bu eşsiz atmosferde, keyif dolu anlar yaşamak için sizleri Tarihi Van Kahvaltı Evi'ne bekliyoruz!"}
               </p>
 
-              <a href="tel:+905415252868" className={styles.section4Btn}>
-                {isEn ? "Call Us" : "Bizi Ara"}
-              </a>
+              <div className={styles.section4Actions} data-analytics-surface="menu_footer_cta">
+                <a href={telUrl} className={styles.section4Btn}>
+                  {isEn ? "Call Us" : "Bizi Ara"}
+                </a>
+                <a
+                  href={whatsappUrlFor(locale)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${styles.section4Btn} ${styles.section4BtnWhatsapp}`}
+                >
+                  WhatsApp
+                </a>
+                <a
+                  href={mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.section4Btn}
+                >
+                  {isEn ? "Directions" : "Yol Tarifi"}
+                </a>
+                <Link
+                  href={isEn ? "/en/rezervasyon" : "/rezervasyon"}
+                  className={styles.section4Btn}
+                >
+                  {isEn ? "Request a Table" : "Masa Talebi"}
+                </Link>
+              </div>
             </div>
           </div>
         </div>

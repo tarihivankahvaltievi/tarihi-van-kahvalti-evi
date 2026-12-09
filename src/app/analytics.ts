@@ -61,7 +61,7 @@ function sendEvent(name: string, parameters: AnalyticsParameters = {}, callback?
 export function trackEvent(name: string, parameters: AnalyticsParameters = {}) {
   if (!["contact_click", "review_source_click", "booking_whatsapp_handoff", "menu_click", "menu_compare_click", "menu_category_select", "menu_item_view", "booking_start"].includes(name)) return;
   parameters = safeInteractionParameters(parameters);
-  sendEvent(name, parameters);
+  sendEvent(name, name === "contact_click" ? { ...parameters, transport_type: "beacon" } : parameters);
 
   // Send Google Ads conversion and interaction events for high-intent customer actions
   if (name === "contact_click") {
@@ -186,6 +186,7 @@ export function AnalyticsAutoTracker() {
         trackEvent("contact_click", { locale, contact_method: "directions", surface: surface || "map_link" });
       } else if (destination && /^https?:$/.test(destination.protocol) &&
         ["wa.me", "api.whatsapp.com", "web.whatsapp.com", "www.whatsapp.com", "whatsapp.com"].includes(destination.hostname)) {
+        if (target.dataset.analyticsSkipWhatsappConversion === "true") return;
         trackEvent("contact_click", { locale, contact_method: "whatsapp", surface: surface || "whatsapp_link" });
       }
     };

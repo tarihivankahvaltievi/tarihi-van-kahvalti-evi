@@ -82,9 +82,9 @@ export const mapsUrl =
 // Dated public-profile observation, not a live feed or a review-rich-result claim.
 // Recheck this exact CID before changing the values or the observation date.
 export const googleMapsSnapshot = {
-  rating: 4.8,
-  reviewCount: 1602,
-  checkedAt: "2026-10-02",
+  rating: 4.9,
+  reviewCount: 1763,
+  checkedAt: "2026-11-09",
   sourceUrl: mapsUrl,
 } as const;
 // Yandex Business'ta doğrulanacak mevcut işletme kaydı. Site ile profilin
@@ -96,6 +96,11 @@ export const tripadvisorUrl =
   "https://www.tripadvisor.com.tr/Restaurant_Review-g293974-d34166952-Reviews-Tarihi_Van_KahvaltI_ve_Sarap_Evi-Istanbul.html";
 export const whatsappUrl =
   "https://wa.me/905415252868?text=Merhaba%2C%20Tarihi%20Van%20Kahvalt%C4%B1%20Evi%20i%C3%A7in%20rezervasyon%20bilgisi%20almak%20istiyorum.";
+export const whatsappUrlEn =
+  "https://wa.me/905415252868?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20a%20table%20at%20Tarihi%20Van%20Kahvalt%C4%B1%20Evi%20near%20Taksim.";
+export function whatsappUrlFor(locale?: string) {
+  return locale && locale !== "tr" ? whatsappUrlEn : whatsappUrl;
+}
 export const instagramUrl = "https://www.instagram.com/tarihivankahvaltievi/";
 
 export const sameAsUrls = [
