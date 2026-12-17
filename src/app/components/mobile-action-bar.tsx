@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Navigation } from "lucide-react";
+import { Navigation } from "lucide-react";
 import { mapsUrl } from "../seo";
 import styles from "./mobile-action-bar.module.css";
 
@@ -28,7 +28,33 @@ export function MobileActionBar({ locale, pathname, hidden }: MobileActionBarPro
     return () => observer.disconnect();
   }, [isHome, pathname]);
 
-  if (hidden || pathname.startsWith("/admin") || (isHome && !pastHero)) return null;
+  const [scrollingUp, setScrollingUp] = useState(false);
+
+  useEffect(() => {
+    // Clamp rubber-band overscroll on iOS and ignore small direction changes.
+    const position = () => Math.max(0, Math.min(window.scrollY,
+      document.documentElement.scrollHeight - window.innerHeight));
+    let anchor = position();
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const y = position();
+      if (Math.abs(y - anchor) < 14 && y !== 0) return;
+      setScrollingUp(y < anchor && y > 0);
+      anchor = y;
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, [pathname]);
+
+  if (hidden || pathname.startsWith("/admin")) return null;
+  const visible = (!isHome || pastHero) && !scrollingUp;
 
   const isTr = locale === "tr";
   const isBooking = pathname === "/rezervasyon" || pathname === "/en/rezervasyon";
@@ -37,6 +63,8 @@ export function MobileActionBar({ locale, pathname, hidden }: MobileActionBarPro
   return (
     <nav
       className={styles.bar}
+      data-visible={visible}
+      inert={!visible}
       aria-label={isTr ? "Hızlı bağlantılar" : "Quick links"}
       data-analytics-surface="sticky_mobile_bar"
     >
@@ -47,7 +75,6 @@ export function MobileActionBar({ locale, pathname, hidden }: MobileActionBarPro
       <Image src="/images/brand-icon-small.png" width={34} height={34} alt="" />
       <Link href={href}>
         {isBooking ? (isTr ? "Menü" : "Menu") : (isTr ? "Rezervasyon" : "Book a table")}
-        <ArrowUpRight size={19} strokeWidth={1.6} aria-hidden="true" />
       </Link>
     </nav>
   );

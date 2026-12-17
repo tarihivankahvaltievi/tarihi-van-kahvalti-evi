@@ -7891,35 +7891,6 @@ body .mobile-bar .mobile-bar-primary:focus-visible {
   line-height: 1.05;
 }
 
-.nav-logo-provenance {
-  font-family: var(--font-commissioner-gf), -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 0.56rem;
-  font-weight: 650;
-  letter-spacing: 0.24em;
-  color: #c89f53;
-  text-transform: uppercase;
-  margin-bottom: 2px;
-}
-
-.nav-logo-main {
-  font-family: var(--font-bodoni-gf), var(--font-literata-gf), Georgia, serif;
-  font-size: 1.22rem;
-  font-weight: 650;
-  letter-spacing: 0.08em;
-  color: #fff9f0;
-  text-transform: uppercase;
-}
-
-.nav-logo-sub {
-  font-family: var(--font-commissioner-gf), -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 0.62rem;
-  letter-spacing: 0.26em;
-  color: #d6af66;
-  text-transform: uppercase;
-  font-weight: 500;
-  margin-top: 2px;
-}
-
 /* 4. Desktop Nav Links */
 .header-wrapper .nav-links {
   display: flex !important;

@@ -221,7 +221,7 @@ export default function ClientPage({ children, locale = "tr", navigation }: {
                 </div>
                 <div className="nav-logo-text">
                   <span className="nav-logo-provenance">1978 · BEYOĞLU</span>
-                  <span className="nav-logo-main">TARİHİ VAN</span>
+                  <Image className="nav-logo-main" src="/icons/tarihi-van.svg" width={134} height={20} alt="Tarihi Van" loading="eager" />
                   <span className="nav-logo-sub">KAHVALTI EVİ</span>
                 </div>
               </Link>
@@ -474,6 +474,7 @@ export default function ClientPage({ children, locale = "tr", navigation }: {
         {children}
 
         <MobileActionBar
+          key={pathname}
           locale={navigation?.language ?? locale}
           pathname={pathname}
           hidden={menuOpen}

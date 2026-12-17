@@ -40,35 +40,33 @@
   flex-shrink: 0 !important;
 }
 
+.nav-logo-text {
+  flex-shrink: 0;
+  align-items: center;
+  gap: 3px;
+  color: #ffe5b5;
+  font: 700 9px/1 "Causten", sans-serif;
+  white-space: nowrap;
+}
+
 .nav-logo-provenance {
-  margin-bottom: 2px !important;
-  color: #f7dbab !important;
-  font-family: "Causten", sans-serif !important;
-  font-size: 0.58rem !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.22em !important;
-  text-transform: uppercase !important;
-  opacity: 0.85 !important;
+  font-size: 8px;
+  letter-spacing: 0.19em;
 }
 
 .nav-logo-main {
-  color: #f7dbab !important;
-  font-family: "NOCTADO", Georgia, serif !important;
-  font-size: 1.35rem !important;
-  font-weight: 400 !important;
-  letter-spacing: 0.08em !important;
-  line-height: 1.1 !important;
+  width: 134px;
+  height: auto;
 }
 
 .nav-logo-sub {
-  margin-top: 2px !important;
-  color: #f7dbab !important;
-  font-family: "Causten", sans-serif !important;
-  font-size: 0.62rem !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.24em !important;
-  text-transform: uppercase !important;
-  opacity: 0.85 !important;
+  letter-spacing: 0.31em;
+  padding-left: 0.31em;
+}
+
+@media (max-width: 360px) {
+  .nav-logo-main { width: 116px; }
+  .nav-logo-sub { letter-spacing: 0.21em; }
 }
 
 .header-wrapper .nav-links {
@@ -137,6 +135,16 @@
   overflow: hidden;
   isolation: isolate;
   background: #18090a;
+}
+
+.hero-cinematic::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: clamp(72px, 11svh, 112px);
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, #ffffff0d 15%, #ffffff40 34%, #ffffffa6 60%, #ffffffe8 81%, white 98%);
 }
 
 .hero-cinematic .hero-slide {
@@ -297,7 +305,7 @@
 
 .hero-cinematic .carousel-indicators {
   right: clamp(1.5rem, 4vw, 3.5rem);
-  bottom: 5.3rem;
+  bottom: clamp(68px, 10svh, 108px);
   left: auto;
   gap: 0.5rem;
   transform: none;
@@ -317,6 +325,18 @@
   background: linear-gradient(#edcb8a,#edcb8a) center / 100% 2px no-repeat;
 }
 
+
+@media (min-width: 993px) and (max-width: 1150px) {
+  .header-wrapper .nav-links {
+    gap: 1rem !important;
+  }
+
+  .header-wrapper .nav-links .nav-link,
+  .header-wrapper .nav-links a {
+    font-size: 1rem !important;
+    letter-spacing: 0.055em !important;
+  }
+}
 
 @media (max-width: 992px) {
   .header-wrapper,
@@ -350,37 +370,6 @@
     width: 32px !important;
     height: 42px !important;
     flex-shrink: 0 !important;
-  }
-
-  .nav-logo-provenance {
-    margin-bottom: 2px !important;
-    color: #f7dbab !important;
-    font-family: "Causten", sans-serif !important;
-    font-size: 0.52rem !important;
-    font-weight: 700 !important;
-    letter-spacing: 0.2em !important;
-    text-transform: uppercase !important;
-    opacity: 0.85 !important;
-  }
-
-  .nav-logo-main {
-    color: #f7dbab !important;
-    font-family: "NOCTADO", Georgia, serif !important;
-    font-size: 1.25rem !important;
-    font-weight: 400 !important;
-    letter-spacing: 0.075em !important;
-    line-height: 1.08 !important;
-  }
-
-  .nav-logo-sub {
-    margin-top: 2px !important;
-    color: #f7dbab !important;
-    font-family: "Causten", sans-serif !important;
-    font-size: 0.54rem !important;
-    font-weight: 600 !important;
-    letter-spacing: 0.22em !important;
-    text-transform: uppercase !important;
-    opacity: 0.85 !important;
   }
 
   .header-wrapper .nav-links {
@@ -581,7 +570,7 @@
 
   .hero-cinematic .carousel-indicators {
     right: auto;
-    bottom: 1rem !important;
+    bottom: clamp(50px, 8svh, 82px) !important;
     left: 50%;
     transform: translateX(-50%);
   }
@@ -627,7 +616,7 @@
   }
 
   .hero-cinematic .hero-content {
-    padding-bottom: max(4rem, 8svh);
+    padding-bottom: clamp(100px, 14svh, 138px);
   }
 
   .hero-cinematic .hero-title.hero-title-visual {
