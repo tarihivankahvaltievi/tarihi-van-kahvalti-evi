@@ -700,10 +700,10 @@ for (const route of routes) {
     assert(actualHtml.includes('data-analytics-purpose="review_source"'), `${routeLabel}: yorum kaynağı yol tarifi dönüşümü sayılmamalı`);
     assert(actualHtml.includes('href="https://www.google.com/maps?cid=10380797280962926014"'), `${routeLabel}: doğru Maps kaydı eksik`);
     assert(actualHtml.includes('id="main-content" tabindex="-1"'), `${routeLabel}: odaklanabilir ana içerik eksik`);
-    const plan = actualHtml.match(/<section id="plan-breakfast"[\s\S]*?<\/section>/)?.[0];
-    assert(plan?.includes('data-breakfast-choice="serpme-fix-menu"'), `${routeLabel}: ana sayfada gerçek serpme seçeneği eksik`);
-    assert(plan?.includes('data-breakfast-choice="van-golu-tabagi"'), `${routeLabel}: tek kişilik seçenek eksik`);
-    assert(plan?.includes(route.path === "/en" ? "Breakfast subtotal for two" : "İki kişi için kahvaltı ara toplamı"), `${routeLabel}: iki kişi fiyat bağlamı eksik`);
+    assert(!actualHtml.includes('id="plan-breakfast"'), `${routeLabel}: menü karşılaştırması ana sayfaya dönmemeli`);
+    assert((hero.match(/data-analytics-surface="home_hero"/g) ?? []).length === 2, `${routeLabel}: hero yalnızca menü ve rezervasyon sunmalı`);
+    assert(hero.includes('/icons/google-maps.svg') && !hero.includes('<time'), `${routeLabel}: Maps logosu ve tarihsiz puan bekleniyor`);
+    assert(!hero.includes('hero-visit-facts'), `${routeLabel}: hero adres satırı içermemeli`);
   }
   if (route.language === "en" && ["/en", "/en/menu", "/en/rezervasyon"].includes(route.path)) {
     assert(visibleHtml(html).includes('href="/en/location"'), `${routeLabel}: İngilizce konum bağlantısı eksik`);

@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { messagesFor, type SiteLocale } from "../home-localization";
-import { mapsUrl, googleMapsSnapshot, openingHours, whatsappUrlFor } from "../seo";
+import { Star } from "lucide-react";
+import { googleMapsSnapshot } from "../seo";
 
 type HeroSlide = {
   image: string;
@@ -14,9 +15,9 @@ type HeroSlide = {
 
 const heroSlides: HeroSlide[] = [
   {
-    image: "/images/balcony-breakfast.webp",
-    altTr: "Beyoğlu’nda balkonda zengin serpme kahvaltı sofrası",
-    altEn: "Grand Turkish breakfast table on the historic balcony",
+    image: "/images/terrace-tea.webp",
+    altTr: "Beyoğlu’nda çiçekli balkonda çay ve Van kahvaltısı",
+    altEn: "Tea and Van breakfast on the flower-lined balcony",
   },
   {
     image: "/images/breakfast-spread.webp",
@@ -24,9 +25,9 @@ const heroSlides: HeroSlide[] = [
     altEn: "Traditional Van breakfast spread with regional cheese, honey and clotted cream",
   },
   {
-    image: "/images/hero-parallax/overhead-feast.webp",
-    altTr: "Bakır sahanlar ve taze sıcaklarla dolu Van kahvaltı masası",
-    altEn: "Overhead view of an authentic Turkish breakfast feast",
+    image: "/images/hands-table.webp",
+    altTr: "Kahvaltı sofrasında paylaşılan yöresel lezzetler",
+    altEn: "Regional dishes shared across the breakfast table",
   },
   {
     image: "/images/hero-parallax/sucuk-egg-action.webp",
@@ -120,41 +121,31 @@ export function VanHeroParallax({ locale = "tr" }: { locale?: SiteLocale }) {
               />
             </h1>
           )}
-          <p className="hero-visit-facts">
-            {locale === "en"
-              ? `Zambak St. No:8, Beyoğlu · Open daily ${openingHours.opens}–${openingHours.closes} · Shared Serpme & Solo Plates`
-              : `Zambak Sk. No:8, Taksim · Her gün ${openingHours.opens}–${openingHours.closes} · Serpme & Tek Kişilik Tabak`}
-          </p>
           <div className="hero-actions">
             <Link href={messages.menuHref} className="btn btn-primary" data-analytics-surface="home_hero">
-              {locale === "en" ? "MENU & PRICES" : "MENÜ VE FİYATLAR"}
+              {locale === "en" ? "MENU" : "MENÜ"}
             </Link>
-            <a href={mapsUrl} className="btn btn-secondary-hero" target="_blank" rel="noopener noreferrer" data-analytics-surface="home_hero">
-              {locale === "en" ? "DIRECTIONS" : "YOL TARİFİ"}
-            </a>
             <Link
               href={locale === "en" ? "/en/rezervasyon" : "/rezervasyon"}
               className="btn btn-secondary-hero"
               data-analytics-surface="home_hero"
             >
-              {locale === "en" ? "REQUEST A TABLE" : "MASA TALEBİ"}
+              {locale === "en" ? "RESERVATIONS" : "REZERVASYON"}
             </Link>
-            <a
-              href={whatsappUrlFor(locale)}
-              className="btn btn-whatsapp-hero"
-              target="_blank"
-              rel="noopener noreferrer"
-              data-analytics-surface="home_hero"
-            >
-              WHATSAPP
-            </a>
           </div>
-          <p className="hero-review-source">
-            <a href={googleMapsSnapshot.sourceUrl} target="_blank" rel="noopener noreferrer" data-analytics-surface="home_review_source" data-analytics-purpose="review_source">
-              Google Maps · {googleMapsSnapshot.rating.toLocaleString(locale === "en" ? "en-US" : "tr-TR")}/5 · {googleMapsSnapshot.reviewCount.toLocaleString(locale === "en" ? "en-US" : "tr-TR")} {locale === "en" ? "reviews" : "yorum"}
-            </a>
-            <span>{locale === "en" ? "Checked" : "Kontrol"}: <time dateTime={googleMapsSnapshot.checkedAt}>{new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Istanbul" }).format(new Date(`${googleMapsSnapshot.checkedAt}T12:00:00+03:00`))}</time></span>
-          </p>
+          <a
+            className="hero-review-source"
+            href={googleMapsSnapshot.sourceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-analytics-surface="home_review_source"
+            data-analytics-purpose="review_source"
+          >
+            <Image src="/icons/google-maps.svg" width={15} height={22} alt="" />
+            Google Maps
+            <Star size={16} fill="#fbbc04" color="#fbbc04" aria-hidden="true" />
+            <strong>{googleMapsSnapshot.rating.toFixed(1)}/5</strong>
+          </a>
         </div>
       </div>
 
@@ -169,32 +160,6 @@ export function VanHeroParallax({ locale = "tr" }: { locale?: SiteLocale }) {
             aria-current={index === currentSlide ? "true" : undefined}
           />
         ))}
-      </div>
-
-      {/* Hero Bottom Organic Wave Cutout Transition */}
-      <div className="hero-bottom-transition" aria-hidden="true">
-        <svg
-          viewBox="0 0 1440 120"
-          preserveAspectRatio="none"
-          className="hero-wave-svg"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          {/* Subtle dark depth ribbon along the wave */}
-          <path
-            d="M0,62 C220,28 440,22 700,56 C960,88 1200,98 1440,48 L1440,120 L0,120 Z"
-            fill="rgba(24, 12, 14, 0.25)"
-          />
-          {/* Subtle translucent highlight ribbon */}
-          <path
-            d="M0,66 C220,32 440,26 700,60 C960,92 1200,102 1440,52 L1440,120 L0,120 Z"
-            fill="rgba(255, 255, 255, 0.35)"
-          />
-          {/* Main solid white wave connecting seamlessly into Section 1 */}
-          <path
-            d="M0,70 C220,36 440,30 700,64 C960,96 1200,106 1440,56 L1440,120 L0,120 Z"
-            fill="#ffffff"
-          />
-        </svg>
       </div>
     </section>
   );

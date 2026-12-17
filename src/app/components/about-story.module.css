@@ -45,7 +45,7 @@
   color: #361518;
   line-height: 1.2;
   margin: 0 auto 26px;
-  letter-spacing: -0.025em;
+  letter-spacing: 0.012em;
   text-align: center;
 }
 
@@ -295,7 +295,7 @@
     letter-spacing: 0.14em;
   }
   .title {
-    font-size: 28px;
+    font-size: clamp(23px, 7vw, 28px);
     line-height: 1.22;
     margin-bottom: 16px;
   }

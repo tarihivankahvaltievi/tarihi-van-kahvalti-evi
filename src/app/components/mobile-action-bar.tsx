@@ -1,8 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { CalendarCheck2, MapPin, MessageCircle, Phone, UtensilsCrossed } from "lucide-react";
-import { mapsUrl, telUrl, whatsappUrlFor } from "../seo";
+import { useEffect, useState } from "react";
+import { ArrowUpRight, Navigation } from "lucide-react";
+import { mapsUrl } from "../seo";
 import styles from "./mobile-action-bar.module.css";
 
 interface MobileActionBarProps {
@@ -11,84 +13,41 @@ interface MobileActionBarProps {
   hidden?: boolean;
 }
 
-export function MobileActionBar({ locale, pathname, hidden = false }: MobileActionBarProps) {
-  if (hidden || pathname.startsWith("/admin")) {
-    return null;
-  }
+export function MobileActionBar({ locale, pathname, hidden }: MobileActionBarProps) {
+  const isHome = pathname === "/" || pathname === "/en";
+  const [pastHero, setPastHero] = useState(false);
+
+  useEffect(() => {
+    if (!isHome) return;
+    const actions = document.querySelector(".hero-actions");
+    if (!actions) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setPastHero(entry.boundingClientRect.bottom <= 70);
+    }, { rootMargin: "-70px 0px 0px" });
+    observer.observe(actions);
+    return () => observer.disconnect();
+  }, [isHome, pathname]);
+
+  if (hidden || pathname.startsWith("/admin") || (isHome && !pastHero)) return null;
 
   const isTr = locale === "tr";
-  const isReservationPage = pathname === "/rezervasyon" || pathname === "/en/rezervasyon";
-  const fourthHref = isReservationPage
-    ? isTr
-      ? "/menu"
-      : "/en/menu"
-    : isTr
-      ? "/rezervasyon"
-      : "/en/rezervasyon";
-  const fourthLabel = isReservationPage
-    ? isTr
-      ? "Menü"
-      : "Menu"
-    : isTr
-      ? "Masa İste"
-      : "Book";
+  const isBooking = pathname === "/rezervasyon" || pathname === "/en/rezervasyon";
+  const href = (isTr ? "" : "/en") + (isBooking ? "/menu" : "/rezervasyon");
 
   return (
     <nav
       className={styles.bar}
-      aria-label={isTr ? "Hızlı iletişim ve rezervasyon" : "Quick contact and booking"}
+      aria-label={isTr ? "Hızlı bağlantılar" : "Quick links"}
       data-analytics-surface="sticky_mobile_bar"
     >
-      <a
-        href={whatsappUrlFor(locale)}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={`${styles.item} ${styles.whatsapp}`}
-        aria-label={isTr ? "WhatsApp üzerinden mesaj gönderin" : "Message on WhatsApp"}
-      >
-        <MessageCircle size={18} aria-hidden="true" />
-        <span>WhatsApp</span>
+      <a href={mapsUrl} target="_blank" rel="noopener noreferrer">
+        <Navigation size={16} strokeWidth={1.6} aria-hidden="true" />
+        {isTr ? "Yol Tarifi" : "Directions"}
       </a>
-
-      <a
-        href={telUrl}
-        className={styles.item}
-        aria-label={isTr ? "Restoranı telefonla arayın" : "Call the restaurant"}
-      >
-        <Phone size={17} aria-hidden="true" />
-        <span>{isTr ? "Ara" : "Call"}</span>
-      </a>
-
-      <a
-        href={mapsUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={styles.item}
-        aria-label={isTr ? "Google Haritalar yol tarifi" : "Google Maps directions"}
-      >
-        <MapPin size={17} aria-hidden="true" />
-        <span>{isTr ? "Yol Tarifi" : "Directions"}</span>
-      </a>
-
-      <Link
-        href={fourthHref}
-        className={`${styles.item} ${styles.primary}`}
-        aria-label={
-          isReservationPage
-            ? isTr
-              ? "Güncel menüyü görüntüleyin"
-              : "View current menu"
-            : isTr
-              ? "Masa rezervasyon talebi gönderin"
-              : "Request a table"
-        }
-      >
-        {isReservationPage ? (
-          <UtensilsCrossed size={17} aria-hidden="true" />
-        ) : (
-          <CalendarCheck2 size={17} aria-hidden="true" />
-        )}
-        <span>{fourthLabel}</span>
+      <Image src="/images/brand-icon-small.png" width={34} height={34} alt="" />
+      <Link href={href}>
+        {isBooking ? (isTr ? "Menü" : "Menu") : (isTr ? "Rezervasyon" : "Book a table")}
+        <ArrowUpRight size={19} strokeWidth={1.6} aria-hidden="true" />
       </Link>
     </nav>
   );
