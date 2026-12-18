@@ -18,7 +18,7 @@ import { englishReservationFaqItems } from "../../rezervasyon/reservation-conten
 import { ReservationView } from "../../rezervasyon/reservation-view";
 import styles from "../../rezervasyon/reservation.module.css";
 
-const pageTitle = "Table Reservation | Tarihi Van Breakfast House, Beyoğlu Taksim";
+const pageTitle = "Table Reservation Near Taksim | Tarihi Van Kahvaltı Evi";
 const pageDescription =
   "Reserve your table at Tarihi Van Kahvaltı Evi in Beyoğlu, Taksim. See breakfast choices, included drinks and visit details, then request a table.";
 

@@ -31,23 +31,6 @@
   .theme-breakfast .nav-links a {
     padding-inline: 0.78rem !important;
   }
-
-  .theme-breakfast .nav-location {
-    display: inline-flex !important;
-    min-height: 42px !important;
-    border-color: rgba(47, 86, 102, 0.24) !important;
-    background: rgba(255, 255, 255, 0.35) !important;
-    color: #2f5666 !important;
-  }
-
-  .theme-breakfast .nav-menu-button {
-    width: 44px !important;
-    height: 44px !important;
-  }
-
-  .theme-breakfast .hero-title-lockup::after {
-    display: none !important;
-  }
 }
 
 @media (min-width: 901px) and (max-width: 1120px) {
@@ -58,44 +41,3 @@
 }
 
 /* Mobile hero type — one disciplined sans-serif lockup, no decorative effects. */
-@media (max-width: 680px) {
-
-  .theme-breakfast .hero-locale-en h1.hero-title-editorial {
-    font-size: clamp(2rem, 9.2vw, 2.25rem) !important;
-    line-height: 0.98 !important;
-  }
-}
-
-@keyframes hero-editorial-word-in {
-  from {
-    opacity: 0;
-    clip-path: inset(0 0 100% 0);
-    transform: translate3d(0, 1.15rem, 0);
-  }
-  to {
-    opacity: 1;
-    clip-path: inset(0 0 0 0);
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-@keyframes hero-origin-line-in {
-  from { opacity: 0; transform: translate3d(-0.5rem, 0, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-
-/* Desktop companion to the mobile heritage copy: one voice at every width. */
-@media (min-width: 901px) {
-
-  .theme-breakfast .hero-title-lockup::after {
-    display: none !important;
-    content: none !important;
-  }
-
-  .theme-breakfast .hero-title-lockup {
-    color: #211817 !important;
-    font-family: var(--font-bricolage-grotesque-gf), "Bricolage Grotesque", Arial, sans-serif !important;
-    font-style: normal !important;
-    text-shadow: none !important;
-  }
-}

@@ -24,7 +24,7 @@ export function VenueAtmosphere({ locale = "tr" }: { locale?: string }) {
           src="/images/balcony-breakfast.webp"
           alt={isEn ? "Beyoğlu Balcony Breakfast - Tarihi Van Kahvaltı Evi" : "Beyoğlu Balkonunda Kahvaltı - Tarihi Van Kahvaltı Evi"}
           fill
-          sizes="100vw"
+          sizes="(max-width: 1440px) 100vw, 1440px"
           quality={75}
           className={styles.bgImg}
         />

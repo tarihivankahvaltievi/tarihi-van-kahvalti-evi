@@ -57,7 +57,7 @@ function CoffeeContent({ locale, items }: { locale: CoffeeLocale; items: Feature
   return <main data-analytics-surface="coffee_page" id="main-content" className={`${styles.page} ${coffeeDisplay.variable}`} lang={coffeeLanguageTags[locale]} dir={locale === "ar" ? "rtl" : "ltr"} data-locale={locale} tabIndex={-1}>
     <LanguageLinks locale={locale} />
     <section className={styles.hero} aria-labelledby="coffee-heading">
-      <Image src="/images/tarihi-van-official-logo.png" alt="Tarihi Van Kahvaltı Evi" width={1254} height={1254} className={styles.officialLogo} loading="eager" />
+      <Image src="/images/tarihi-van-official-logo.png" alt="Tarihi Van Kahvaltı Evi" width={1254} height={1254} sizes="(max-width: 768px) 260px, 300px" quality={78} className={styles.officialLogo} loading="eager" />
       <CoffeeScene alt={c.images.cup} />
       <div className={styles.heroCopy}>
         <h1 id="coffee-heading">{c.hero[0]}<br /><span>{c.hero[1]}</span></h1>
@@ -114,7 +114,7 @@ function CoffeeContent({ locale, items }: { locale: CoffeeLocale; items: Feature
 
     <section className={styles.venue} aria-labelledby="coffee-venue-title">
       <Image src="/hamour/anchor-2.png" alt="" width={74} height={41} className={styles.sectionAnchor} />
-      <Image src="/images/atmosphere-banner-bg.webp" alt={c.images.venue} fill sizes="100vw" quality={84} className={styles.venueBackground} />
+      <Image src="/images/atmosphere-banner-bg.webp" alt={c.images.venue} fill sizes="(max-width: 1440px) 100vw, 1440px" quality={78} className={styles.venueBackground} />
       <div className={styles.venueContent}>
         <div><h2 id="coffee-venue-title">{c.venue}</h2><p dir="ltr">Zambak Sk. No:8 · Beyoğlu · İstanbul</p><p className={styles.hours}>{c.hours} · <bdi dir="ltr">{openingHours.opens}–{openingHours.closes}</bdi></p></div>
         <a href={mapsUrl} target="_blank" rel="noopener noreferrer" data-analytics-surface="coffee_venue" className={styles.directions}>{c.directions} <ArrowUpRight size={18} /></a>
@@ -140,7 +140,7 @@ export async function LocalizedCoffeePage({ locale }: { locale: CoffeeLocale }) 
     ],
     languages: coffeeLocales.map((other) => ({ href: coffeePaths[other], label: coffeeLanguageNames[other], language: coffeeLanguageTags[other] })),
   };
-  const schema = { "@context": "https://schema.org", "@graph": [{ ...buildRestaurantJsonLd(false), amenityFeature: ["Wi-Fi", "Power outlets", "Laptop work areas"].map((name) => ({ "@type": "LocationFeatureSpecification", name, value: true })) },
+  const schema = { "@context": "https://schema.org", "@graph": [buildRestaurantJsonLd(false),
     { "@type": "WebPage", "@id": `${url}#webpage`, url, name: c.title, description: c.description, inLanguage: coffeeLanguageTags[locale], isPartOf: { "@id": `${siteUrl}/#website` }, about: { "@id": `${siteUrl}/#restaurant` }, mainEntity: { "@id": `${siteUrl}/#restaurant` },
       primaryImageOfPage: { "@type": "ImageObject", url: absoluteUrl("/images/coffee/coffee-og.jpg"), width: 1200, height: 630, caption: c.images.guests },
       ...(items.length ? { mentions: { "@id": `${url}#coffee-menu` } } : {}),

@@ -2,7 +2,7 @@ import { CoffeeDiscovery } from "../coffee/coffee-discovery";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { absoluteUrl, displayAddress, mapsUrl, openingHours, siteName, siteUrl } from "../seo";
+import { absoluteUrl, buildBreadcrumbJsonLd, buildRestaurantJsonLd, displayAddress, mapsUrl, openingHours, siteName, siteUrl } from "../seo";
 import { jsonLd } from "../seo";
 import styles from "../components/taksim-travel-guide.module.css";
 
@@ -17,10 +17,30 @@ export const metadata: Metadata = {
 };
 
 export default function ChineseHomePage() {
-  const graph = { "@context": "https://schema.org", "@type": "CollectionPage", "@id": `${url}#webpage`, url, name: title, description, inLanguage: "zh-CN", isPartOf: { "@id": `${siteUrl}/#website` }, mainEntity: { "@type": "ItemList", itemListElement: [
-    { "@type": "ListItem", position: 1, name: "蜂蜜奶皮指南", url: `${url}/blog/istanbul-bal-kaymak` },
-    { "@type": "ListItem", position: 2, name: "塔克西姆土耳其早餐指南", url: `${url}/blog/taksim-turkish-breakfast` },
-  ] } };
+  const graph = {
+    "@context": "https://schema.org",
+    "@graph": [
+      buildRestaurantJsonLd(false),
+      {
+        "@type": "CollectionPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: title,
+        description,
+        inLanguage: "zh-CN",
+        isPartOf: { "@id": `${siteUrl}/#website` },
+        about: { "@id": `${siteUrl}/#restaurant` },
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "蜂蜜奶皮指南", url: `${url}/blog/istanbul-bal-kaymak` },
+            { "@type": "ListItem", position: 2, name: "塔克西姆土耳其早餐指南", url: `${url}/blog/taksim-turkish-breakfast` },
+          ],
+        },
+      },
+      buildBreadcrumbJsonLd(url, "中文指南", false, siteName, siteUrl),
+    ],
+  };
   return <main id="main-content" tabIndex={-1} lang="zh-CN" className={styles.page}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(graph) }} />
     <header className={styles.topbar}><Link href="/zh-cn">{siteName}</Link><nav aria-label="语言"><Link href="/ko" hrefLang="ko">한국어</Link><Link href="/en" hrefLang="en">English</Link><Link href="/en/menu" hrefLang="en">Menu</Link></nav></header>

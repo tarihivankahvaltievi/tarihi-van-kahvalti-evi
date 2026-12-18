@@ -12,7 +12,7 @@ export function AtmosphereBanner({ locale = "tr" }: { locale?: string }) {
           src="/images/atmosphere-banner-bg.webp"
           alt="Tarihi Van Kahvaltı Evi Nostaljik Atmosfer"
           fill
-          sizes="100vw"
+          sizes="(max-width: 1440px) 100vw, 1440px"
           quality={75}
           className={styles.bgImg}
         />

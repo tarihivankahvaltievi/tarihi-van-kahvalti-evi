@@ -2,8 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState } from "react";
-import { motion, AnimatePresence, useReducedMotion, useInView } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import styles from "./signature-showcase.module.css";
 
@@ -19,7 +18,7 @@ interface TabData {
   descEn: string;
   btnText: string;
   btnTextEn: string;
-  btnHref: string;
+  anchor: string;
 }
 
 const TABS: TabData[] = [
@@ -35,7 +34,7 @@ const TABS: TabData[] = [
     descEn: "Start your day delightfully with Tarihi Van Kahvaltı Evi's butter-fried, sucuk-infused omelettes prepared with eggs.",
     btnText: "Menüyü İncele",
     btnTextEn: "View Menu",
-    btnHref: "/menu",
+    anchor: "omletler",
   },
   {
     id: "sahanlar",
@@ -49,7 +48,7 @@ const TABS: TabData[] = [
     descEn: "Our legendary Van menemen and sizzling pan delicacies, combining fresh tomatoes, peppers, and eggs in a traditional copper sahan.",
     btnText: "Menüyü İncele",
     btnTextEn: "View Menu",
-    btnHref: "/menu",
+    anchor: "sahanlar",
   },
   {
     id: "icecekler",
@@ -63,17 +62,34 @@ const TABS: TabData[] = [
     descEn: "Crown your breakfast experience with Tarihi Van Kahvaltı Evi's signature freshly brewed coffee featuring authentic Van Cat latte art, and our traditional samovar tea brewing all day.",
     btnText: "Menüyü İncele",
     btnTextEn: "View Menu",
-    btnHref: "/menu",
+    anchor: "sicak-kahveler",
   },
 ];
 
 export function SignatureShowcase({ locale = "tr" }: { locale?: string }) {
   const isEn = locale === "en";
   const [activeTab, setActiveTab] = useState(0);
+  const [inView, setInView] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
-  const isInView = useInView(sectionRef, { once: true, amount: 0.18 });
-  const isVisible = useInView(sectionRef, { amount: 0.01 });
-  const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    const node = sectionRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const visible = Boolean(entry?.isIntersecting);
+        setIsVisible(visible);
+        if (visible) setInView(true);
+      },
+      { threshold: 0.05 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   const safeTabIdx = Math.max(0, Math.min(activeTab, TABS.length - 1));
   const current = TABS[safeTabIdx] || TABS[0];
@@ -82,18 +98,12 @@ export function SignatureShowcase({ locale = "tr" }: { locale?: string }) {
     <section ref={sectionRef} className={styles.section3} id="menumuz">
       <div className={styles.container}>
         {/* Category Tabs: 3 Luxury Buttons */}
-        <motion.div
-          className={styles.tabNavWrapper}
-          initial={false}
-          whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-        >
+        <div className={styles.tabNavWrapper}>
           <div className={styles.tabNav} role="tablist" aria-label={isEn ? "Menu categories" : "Menü Kategorileri"}>
             {TABS.map((tab, idx) => {
               const isActive = idx === safeTabIdx;
               return (
-                <motion.button
+                <button
                   key={tab.id}
                   type="button"
                   role="tab"
@@ -114,26 +124,13 @@ export function SignatureShowcase({ locale = "tr" }: { locale?: string }) {
                     setActiveTab(next);
                     document.getElementById(`signature-menu-tab-${TABS[next].id}`)?.focus();
                   }}
-                  whileHover={reduceMotion ? undefined : { y: -2 }}
-                  whileTap={reduceMotion ? undefined : { scale: 0.97 }}
                 >
-                  {/* Sliding active pill indicator */}
-                  {isActive && (
-                    <motion.div
-                      layoutId={reduceMotion ? undefined : "activeTabPill"}
-                      className={styles.activePill}
-                      transition={{
-                        type: "spring",
-                        stiffness: 420,
-                        damping: 32,
-                      }}
-                    />
-                  )}
+                  {isActive && <div className={styles.activePill} aria-hidden="true" />}
 
                   <span className={styles.iconWrapper}>
                     <Image
                       src={tab.iconActive}
-                      alt={isEn ? tab.nameEn : tab.name}
+                      alt=""
                       width={56}
                       height={56}
                       className={styles.iconImg}
@@ -141,124 +138,62 @@ export function SignatureShowcase({ locale = "tr" }: { locale?: string }) {
                   </span>
                   <span className={styles.tabText}>{isEn ? tab.nameEn : tab.name}</span>
 
-                  {isActive && (
-                    <motion.span
-                      layoutId={reduceMotion ? undefined : "activeTabAccent"}
-                      className={styles.activeIndicator}
-                      transition={{
-                        type: "spring",
-                        stiffness: 450,
-                        damping: 35,
-                      }}
-                      aria-hidden="true"
-                    />
-                  )}
-                </motion.button>
+                  {isActive && <span className={styles.activeIndicator} aria-hidden="true" />}
+                </button>
               );
             })}
           </div>
-        </motion.div>
+        </div>
 
-        {/* Tab Content Pane with Fluid Transitions */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={current.id}
-            className={styles.tabContentPane}
-            id="signature-menu-panel"
-            role="tabpanel"
-            tabIndex={0}
-            aria-labelledby={`signature-menu-tab-${current.id}`}
-            initial={false}
-            animate={{ opacity: 1 }}
-            exit={
-              reduceMotion
-                ? undefined
-                : { opacity: 0, transition: { duration: 0.2 } }
-            }
-            transition={{ duration: 0.35 }}
-          >
-            {/* Central Plate / Dish Presentation - Enters smoothly from left to right on scroll & settles */}
-            <div className={styles.plateArea}>
-              <motion.div
-                className={styles.plateWrapper}
-                initial={false}
-                animate={
-                  (isInView || reduceMotion)
-                    ? { opacity: 1, x: 0, rotate: 0, scale: 1 }
-                    : { opacity: 1, x: -95, rotate: -4, scale: 0.93 }
-                }
-                transition={{
-                  duration: reduceMotion ? 0.15 : 0.88,
-                  ease: [0.16, 1, 0.3, 1],
-                }}
-              >
-                {/* Subtle continuous luxury breathing floating animation */}
-                <motion.div
-                  className={styles.plateFloating}
-                  animate={
-                    reduceMotion || !isVisible
-                      ? { y: 0 }
-                      : {
-                          y: [0, -6, 0],
-                        }
-                  }
-                  transition={{
-                    duration: 5.2,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }}
-                >
-                  <div className={styles.plateFloorShadow} aria-hidden="true" />
-                  <Image
-                    src={current.plateImg}
-                    alt={isEn ? current.titleEn : current.title}
-                    width={520}
-                    height={520}
-                    className={styles.plateImg}
-                    sizes="(max-width: 768px) 318px, 520px"
-                  />
-                </motion.div>
-              </motion.div>
+        {/* Tab Content Pane */}
+        <div
+          key={current.id}
+          className={styles.tabContentPane}
+          id="signature-menu-panel"
+          role="tabpanel"
+          tabIndex={0}
+          aria-labelledby={`signature-menu-tab-${current.id}`}
+        >
+          <div className={styles.plateArea}>
+            <div className={`${styles.plateWrapper} ${inView ? styles.plateWrapperInView : ""}`}>
+              <div className={`${styles.plateFloating} ${isVisible ? styles.plateFloatingActive : ""}`}>
+                <div className={styles.plateFloorShadow} aria-hidden="true" />
+                <Image
+                  src={current.plateImg}
+                  alt={isEn ? current.titleEn : current.title}
+                  width={520}
+                  height={520}
+                  className={styles.plateImg}
+                  sizes="(max-width: 768px) 318px, 520px"
+                />
+              </div>
             </div>
+          </div>
 
-            {/* Article / Description */}
-            <div className={styles.article}>
-              <motion.h3
-                className={styles.articleTitle}
-                initial={false}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-              >
-                {isEn ? current.titleEn : current.title}
-              </motion.h3>
+          <div className={styles.article}>
+            <h3 className={styles.articleTitle}>
+              {isEn ? current.titleEn : current.title}
+            </h3>
 
-              <motion.p
-                className={styles.articleDesc}
-                initial={false}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
-              >
-                {isEn ? current.descEn : current.desc}
-              </motion.p>
+            <p className={styles.articleDesc}>
+              {isEn ? current.descEn : current.desc}
+            </p>
 
-              <motion.div
-                className={styles.btnWrapper}
-                initial={false}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.26, ease: [0.16, 1, 0.3, 1] }}
+            <div className={styles.btnWrapper}>
+              <Link
+                href={`${isEn ? "/en/menu" : "/menu"}#${current.anchor}`}
+                className={styles.articleBtn}
               >
-                <Link href={isEn ? "/en/menu" : current.btnHref} className={styles.articleBtn}>
-                  <span className={styles.btnLabel}>
-                    {isEn ? current.btnTextEn : current.btnText}
-                  </span>
-                  <span className={styles.btnIconWrap} aria-hidden="true">
-                    <ArrowRight className={styles.btnArrow} />
-                  </span>
-                </Link>
-              </motion.div>
+                <span className={styles.btnLabel}>
+                  {isEn ? current.btnTextEn : current.btnText}
+                </span>
+                <span className={styles.btnIconWrap} aria-hidden="true">
+                  <ArrowRight className={styles.btnArrow} />
+                </span>
+              </Link>
             </div>
-          </motion.div>
-        </AnimatePresence>
+          </div>
+        </div>
       </div>
     </section>
   );

@@ -2,82 +2,62 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRef } from "react";
-import { motion, useReducedMotion, useInView } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import styles from "./about-story.module.css";
 
 export function AboutStory({ locale = "tr" }: { locale?: string }) {
   const isEn = locale === "en";
   const sectionRef = useRef<HTMLElement>(null);
-  const isInView = useInView(sectionRef, { once: true, amount: 0.15 });
-  const reduceMotion = useReducedMotion();
+  const [inView, setInView] = useState(false);
 
-  // Keep server-rendered text visible before hydration or scroll observation.
-  const easeLuxury = [0.16, 1, 0.3, 1] as const;
+  useEffect(() => {
+    const node = sectionRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.15 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <section ref={sectionRef} className={styles.section1} id={isEn ? "story" : "hakkimizda"}>
+    <section
+      ref={sectionRef}
+      className={`${styles.section1} ${inView ? styles.inView : ""}`}
+      id={isEn ? "story" : "hakkimizda"}
+    >
       <div className={styles.container}>
         <div className={styles.article}>
-          <motion.div
-            className={styles.crestMini}
-            initial={false}
-            animate={
-              (isInView || reduceMotion)
-                ? { opacity: 1, y: 0 }
-                : { opacity: 1, y: -16 }
-            }
-            transition={{ duration: 0.75, ease: easeLuxury }}
-          >
-            <div className={styles.crestMini}>
-              <Image
-                src="/images/brand-emblem-colored.png"
-                alt="Tarihi Van Kahvaltı Evi"
-                width={52}
-                height={36}
-                className={styles.crestMiniImg}
-              />
-            </div>
-          </motion.div>
+          <div className={`${styles.crestMini} ${styles.revealCrest}`}>
+            <Image
+              src="/images/brand-emblem-colored.png"
+              alt="Tarihi Van Kahvaltı Evi"
+              width={52}
+              height={36}
+              className={styles.crestMiniImg}
+            />
+          </div>
 
           <h2 className={styles.title}>
-            <motion.span
-              className={styles.titleLine}
-              initial={false}
-              animate={
-                (isInView || reduceMotion)
-                  ? { opacity: 1, y: 0, filter: "blur(0px)" }
-                  : { opacity: 1, y: 26, filter: "blur(0px)" }
-              }
-              transition={{ duration: 0.8, delay: 0.1, ease: easeLuxury }}
-            >
+            <span className={`${styles.titleLine} ${styles.revealItem}`} style={{ transitionDelay: "80ms" }}>
               {isEn ? "The Warmth of a Van Table" : "Van Sofrasının Sıcaklığı"}
-            </motion.span>
-            <motion.span
-              className={styles.titleLineAccent}
-              initial={false}
-              animate={
-                (isInView || reduceMotion)
-                  ? { opacity: 1, y: 0, filter: "blur(0px)" }
-                  : { opacity: 1, y: 26, filter: "blur(0px)" }
-              }
-              transition={{ duration: 0.8, delay: 0.22, ease: easeLuxury }}
-            >
+            </span>
+            <span className={`${styles.titleLineAccent} ${styles.revealItem}`} style={{ transitionDelay: "160ms" }}>
               {isEn ? "in the Heart of Beyoğlu" : "Beyoğlu'nun Kalbinde"}
-            </motion.span>
+            </span>
           </h2>
 
-          <motion.div
-            className={styles.intro}
-            initial={false}
-            animate={
-              (isInView || reduceMotion)
-                ? { opacity: 1, y: 0, scale: 1 }
-                : { opacity: 1, y: 24, scale: 0.98 }
-            }
-            transition={{ duration: 0.85, delay: 0.38, ease: easeLuxury }}
-          >
+          <div className={`${styles.intro} ${styles.revealItem}`} style={{ transitionDelay: "240ms" }}>
             <p>
               {isEn ? (
                 <>
@@ -91,60 +71,35 @@ export function AboutStory({ locale = "tr" }: { locale?: string }) {
                 </>
               )}
             </p>
-          </motion.div>
+          </div>
 
           <div className={styles.richtext}>
-            <motion.p
-              initial={false}
-              animate={
-                (isInView || reduceMotion)
-                  ? { opacity: 1, y: 0 }
-                  : { opacity: 1, y: 20 }
-              }
-              transition={{ duration: 0.75, delay: 0.48, ease: easeLuxury }}
-            >
+            <p className={styles.revealItem} style={{ transitionDelay: "300ms" }}>
               <span>
                 {isEn
                   ? "Our family story begins in 1978. Today, we bring Van breakfast to Zambak Street in Beyoğlu, near Taksim. The carved mirrors, brickwork and shared tables frame a relaxed morning together."
                   : "Aile hikâyemizin başlangıcı 1978’e uzanıyor. Bugün Van kahvaltısını Taksim yakınında, Beyoğlu Zambak Sokak’taki soframızda sunuyoruz. Oymalı aynalar, tuğla duvarlar ve birlikte kurulan masalar, telaşsız bir sabahın atmosferini tamamlıyor."}
               </span>
-            </motion.p>
-            <motion.p
-              initial={false}
-              animate={
-                (isInView || reduceMotion)
-                  ? { opacity: 1, y: 0 }
-                  : { opacity: 1, y: 20 }
-              }
-              transition={{ duration: 0.75, delay: 0.58, ease: easeLuxury }}
-            >
+            </p>
+            <p className={styles.revealItem} style={{ transitionDelay: "360ms" }}>
               <span>
                 {isEn
                   ? "Otlu peynir, honey and kaymak share the table with murtuğa, kavut and Turkish tea. Choose a shared breakfast or an individual plate from the menu, where the current dishes and their included items are listed."
                   : "Otlu peynir, bal ve kaymak; murtuğa, kavut ve demli çayla aynı sofrada buluşuyor. Paylaşmalı kahvaltı ya da bireysel tabak seçiminizi, güncel ürünlerin ve dahil içeriklerin listelendiği menüden yapabilirsiniz."}
               </span>
-            </motion.p>
+            </p>
           </div>
 
-          <motion.div
-            className={styles.btnWrapper}
-            initial={false}
-            animate={
-              (isInView || reduceMotion)
-                ? { opacity: 1, y: 0 }
-                : { opacity: 1, y: 18 }
-            }
-            transition={{ duration: 0.75, delay: 0.75, ease: easeLuxury }}
-          >
-            <Link href={isEn ? "/en#story" : "/hikayemiz"} className={styles.btn}>
+          <div className={`${styles.btnWrapper} ${styles.revealItem}`} style={{ transitionDelay: "420ms" }}>
+            <Link href={isEn ? "/en/blog/turkish-breakfast-istanbul" : "/hikayemiz"} className={styles.btn}>
               <span className={styles.btnLabel}>
-                {isEn ? "Discover Our Story" : "Hikâyemizi Keşfedin"}
+                {isEn ? "Read Our Breakfast Guide" : "Hikâyemizi Keşfedin"}
               </span>
               <span className={styles.btnIconWrap} aria-hidden="true">
                 <ArrowRight className={styles.btnArrow} />
               </span>
             </Link>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

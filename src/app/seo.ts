@@ -34,9 +34,9 @@ export const storyUrl = `${siteUrl}/hikayemiz`;
 export const privacyUrl = `${siteUrl}/gizlilik`;
 export const cookiePolicyUrl = `${siteUrl}/cerez-politikasi`;
 
-export const homeTitle = "Taksim Serpme Kahvaltı | Tarihi Van Kahvaltı Evi";
+export const homeTitle = "Tarihi Van Kahvaltı Evi | Taksim Beyoğlu Serpme Kahvaltı";
 export const homeDescription =
-  "Taksim’de serpme Van kahvaltısı ve tek kişilik tabaklar. Zambak Sokak No:8, Beyoğlu. Güncel fiyatları görün, yol tarifi alın ve WhatsApp ile masa talebi gönderin.";
+  "Taksim, Beyoğlu’nda serpme Van kahvaltısı ve tek kişilik tabaklar. Otlu peynir, murtuğa, bal-kaymak; her gün 07:00–22:00. Güncel menü, fiyat ve yol tarifi.";
 export const homeOgDescription =
   "Beyoğlu, Taksim ve İstiklal Caddesi yakınında geleneksel Van kahvaltısı; güncel menü, çalışma saatleri, açık adres ve yol tarifi.";
 
@@ -276,6 +276,7 @@ export function buildWebsiteJsonLd(withContext = true) {
     "@id": `${siteUrl}/#website`,
     name: siteName,
     alternateName,
+    description: homeDescription,
     url: siteUrl,
     inLanguage: Object.values(siteLanguages).map(({ lang }) => lang),
     publisher: { "@id": `${siteUrl}/#restaurant` },
@@ -293,6 +294,10 @@ export function buildHomeWebPageJsonLd(withContext = true) {
     inLanguage: "tr-TR",
     isPartOf: { "@id": `${siteUrl}/#website` },
     mainEntity: { "@id": `${siteUrl}/#restaurant` },
+    speakable: {
+      "@type": "SpeakableSpecification",
+      cssSelector: ["h1", "#hakkimizda", "#faq"],
+    },
     primaryImageOfPage: {
       "@type": "ImageObject",
       url: defaultOgImage,
@@ -360,6 +365,39 @@ export function buildRestaurantJsonLd(withContext = true) {
     // üçüncü taraf puanlarını beyan etmez ve yerel işletme verisi güvenilir
     // kalır.
     servesCuisine: cuisine,
+    knowsLanguage: ["tr", "en"],
+    amenityFeature: ["Wi-Fi", "Power outlets", "Laptop work areas"].map((name) => ({
+      "@type": "LocationFeatureSpecification",
+      name,
+      value: true,
+    })),
+    containedInPlace: {
+      "@type": "AdministrativeArea",
+      name: `${address.locality}, ${address.region}`,
+    },
+    department: {
+      "@type": "CafeOrCoffeeShop",
+      "@id": `${siteUrl}/#kafka-cafe`,
+      name: "Kafka Cafe",
+      url: `${siteUrl}/taksim-kafe`,
+      telephone: phoneE164,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: `${address.streetAddress}, ${address.neighborhood}`,
+        addressLocality: address.locality,
+        addressRegion: address.region,
+        postalCode: address.postalCode,
+        addressCountry: address.country,
+      },
+      openingHoursSpecification: [
+        {
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: openingHours.days,
+          opens: openingHours.opens,
+          closes: openingHours.closes,
+        },
+      ],
+    },
     areaServed: {
       "@type": "City",
       name: "İstanbul",

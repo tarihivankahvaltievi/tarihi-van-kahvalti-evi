@@ -10,7 +10,13 @@ export const metadata = legalPageMetadata(
 
 export default function CookiePolicyPage() {
   return (
-    <LegalPageShell eyebrow="Tarayıcı depolaması" title="Çerez Politikası" lastUpdated="8 Ekim 2026">
+    <LegalPageShell
+      eyebrow="Tarayıcı depolaması"
+      title="Çerez Politikası"
+      description="Tarihi Van Kahvaltı Evi web sitesinin çerez ve yerel depolama açıklaması."
+      url={cookiePolicyUrl}
+      lastUpdated="8 Ekim 2026"
+    >
       <section>
         <h2>Herkese açık site sayfaları</h2>
         <p>

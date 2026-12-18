@@ -68,6 +68,10 @@ export default function EnglishHomePage() {
         about: { "@id": `${siteUrl}/#restaurant` },
         mainEntity: { "@id": `${siteUrl}/#restaurant` },
         translationOfWork: { "@id": `${siteUrl}/#webpage` },
+        speakable: {
+          "@type": "SpeakableSpecification",
+          cssSelector: ["h1", "#story", "#faq"],
+        },
         primaryImageOfPage: {
           "@type": "ImageObject",
           url: absoluteUrl("/images/og/van-kahvaltisi.jpg"),

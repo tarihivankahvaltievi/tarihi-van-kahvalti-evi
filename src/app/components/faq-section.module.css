@@ -8,6 +8,8 @@
   background: #fff;
   color: var(--faq-ink);
   scroll-margin-top: 100px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 560px;
 }
 
 .inner {
@@ -67,6 +69,7 @@
 
 .visit h3 {
   margin: 0 0 10px;
+  font-family: "Causten", system-ui, sans-serif;
   font-size: 18px;
   font-weight: 600;
 }

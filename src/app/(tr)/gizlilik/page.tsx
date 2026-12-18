@@ -10,7 +10,13 @@ export const metadata = legalPageMetadata(
 
 export default function PrivacyPage() {
   return (
-    <LegalPageShell eyebrow="Kişisel veriler" title="Gizlilik Politikası" lastUpdated="2 Ekim 2026">
+    <LegalPageShell
+      eyebrow="Kişisel veriler"
+      title="Gizlilik Politikası"
+      description="Tarihi Van Kahvaltı Evi web sitesi ve iletişim kanalları için gizlilik açıklaması."
+      url={privacyUrl}
+      lastUpdated="2 Ekim 2026"
+    >
       <section>
         <h2>Bu sayfanın kapsamı</h2>
         <p>

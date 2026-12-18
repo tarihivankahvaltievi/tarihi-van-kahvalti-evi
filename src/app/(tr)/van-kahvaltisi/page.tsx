@@ -115,6 +115,10 @@ export default async function VanBreakfastGuidePage() {
         isPartOf: { "@id": `${siteUrl}/#website` },
         dateModified: "2026-10-29",
         publisher: { "@id": `${siteUrl}/#restaurant` },
+        speakable: {
+          "@type": "SpeakableSpecification",
+          cssSelector: ["h1", "#faq"],
+        },
         about: [
           { "@type": "Thing", name: "Van kahvaltısı" },
           {

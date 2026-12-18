@@ -26,7 +26,7 @@ export const kaymakExplainerGuide: GuideContent = {
   languageTag: "ko-KR",
   direction: "ltr",
   path: "/ko/blog/kaymak-nedir",
-  title: "카이막이란? 맛·먹는 법·발 카이막 완벽 가이드",
+  title: "카이막이란? 맛·먹는 법·이스탄불 탁심 발 카이막 가이드",
   description:
     "카이막은 무엇이고 어떤 맛일까요? 물소·소 카이막, 버터·생크림과의 차이, 꿀과 빵에 곁들이는 법, 이스탄불에서 주문하는 표현을 한국어로 설명합니다.",
   ogLocale: "ko_KR",

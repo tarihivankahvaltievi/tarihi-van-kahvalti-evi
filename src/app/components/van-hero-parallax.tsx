@@ -78,7 +78,7 @@ export function VanHeroParallax({ locale = "tr" }: { locale?: SiteLocale }) {
               src={slide.image}
               alt={locale === "en" ? slide.altEn : slide.altTr}
               fill
-              sizes="100vw"
+              sizes="(max-width: 1440px) 100vw, 1440px"
               quality={75}
               loading="eager"
               fetchPriority={index === 0 ? "high" : undefined}
@@ -101,11 +101,14 @@ export function VanHeroParallax({ locale = "tr" }: { locale?: SiteLocale }) {
       <div className="container hero-content">
         <div className="hero-content-inner animate-fade-in">
           {locale === "en" ? (
-            <h1 className="hero-title hero-title-en">
-              <span className="hero-title-en-eyebrow">A Family Story Since 1978 · Beyoğlu</span>
-              <span className="hero-title-en-main">Traditional Turkish Breakfast</span>
-              <span className="hero-title-en-sub">Tarihi Van Kahvaltı Evi · Near Taksim Square</span>
-            </h1>
+            <div className="hero-title hero-title-en">
+              <p className="hero-title-en-eyebrow">A Family Story Since 1978 · Beyoğlu</p>
+              <h1 className="hero-title-en-main">
+                Traditional Turkish Breakfast
+                <span className="sr-only"> near Taksim — Tarihi Van Kahvaltı Evi</span>
+              </h1>
+              <p className="hero-title-en-sub">Tarihi Van Kahvaltı Evi · Near Taksim Square</p>
+            </div>
           ) : (
             <h1 className="hero-title hero-title-visual">
               <span className="sr-only">Taksim’de serpme kahvaltı · Tarihi Van Kahvaltı Evi</span>

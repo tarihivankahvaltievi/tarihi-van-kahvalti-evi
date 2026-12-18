@@ -20,7 +20,7 @@ import styles from "../../rezervasyon/reservation.module.css";
 
 const pageTitle = "Masa Rezervasyonu | Tarihi Van Kahvaltı Evi, Beyoğlu Taksim";
 const pageDescription =
-  "Tarihi Van Kahvaltı Evi'nde masanızı ayırtın. Beyoğlu Zambak Sokak'ta Van kahvaltısı, otlu peynir, murtuğa ve semaver çayı için WhatsApp ile masa rezervasyonu.";
+  "Beyoğlu Zambak Sokak No:8’deki Tarihi Van Kahvaltı Evi’nde her gün 07:00–22:00 için online veya WhatsApp masa talebi oluşturun, güncel menüyü görün.";
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle },

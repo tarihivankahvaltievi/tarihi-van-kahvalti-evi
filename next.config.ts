@@ -67,7 +67,11 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   cacheComponents: true,
   partialPrefetching: true,
-  experimental: { globalNotFound: true, cssChunking: "graph" },
+  experimental: {
+    globalNotFound: true,
+    cssChunking: { type: "graph", requestCost: 100000 },
+    optimizePackageImports: ["lucide-react", "framer-motion"],
+  },
   compress: true,
   poweredByHeader: false,
   skipTrailingSlashRedirect: true,
@@ -81,14 +85,14 @@ const nextConfig: NextConfig = {
       { source: "/:path*", headers: [{ key: "Content-Language", value: "tr" }] },
       {
         source: "/fonts/:path*",
-        headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }],
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
       {
         source: "/images/:path*",
         headers: [
           {
             key: "Cache-Control",
-            value: "public, max-age=604800, stale-while-revalidate=2592000",
+            value: "public, max-age=2592000, stale-while-revalidate=31536000",
           },
         ],
       },
@@ -228,7 +232,7 @@ const nextConfig: NextConfig = {
         headers: [
           {
             key: "Cache-Control",
-            value: "public, max-age=86400, stale-while-revalidate=604800",
+            value: "public, max-age=2592000, stale-while-revalidate=31536000",
           },
           {
             key: "X-Robots-Tag",

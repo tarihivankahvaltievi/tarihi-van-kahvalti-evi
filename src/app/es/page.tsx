@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { absoluteUrl, buildRestaurantJsonLd, displayAddress, jsonLd, mapsUrl, openingHours, siteName, siteUrl } from "../seo";
+import { absoluteUrl, buildBreadcrumbJsonLd, buildRestaurantJsonLd, displayAddress, jsonLd, mapsUrl, openingHours, siteName, siteUrl } from "../seo";
 import styles from "../components/taksim-travel-guide.module.css";
 
 const url = `${siteUrl}/es`;
@@ -15,10 +15,10 @@ export const metadata: Metadata = {
 };
 
 export default function SpanishHomePage() {
-  const graph = { "@context": "https://schema.org", "@graph": [buildRestaurantJsonLd(false), { "@type": "CollectionPage", "@id": `${url}#webpage`, url, name: title, description, inLanguage: "es", isPartOf: { "@id": `${siteUrl}/#website` }, mainEntity: { "@type": "ItemList", itemListElement: [
+  const graph = { "@context": "https://schema.org", "@graph": [buildRestaurantJsonLd(false), { "@type": "CollectionPage", "@id": `${url}#webpage`, url, name: title, description, inLanguage: "es", isPartOf: { "@id": `${siteUrl}/#website` }, about: { "@id": `${siteUrl}/#restaurant` }, mainEntity: { "@type": "ItemList", itemListElement: [
     { "@type": "ListItem", position: 1, name: "Desayuno turco clásico", url: `${url}/blog/desayuno-turco-clasico` },
     { "@type": "ListItem", position: 2, name: "Bal kaymak en Estambul", url: `${url}/blog/bal-kaymak-estambul` },
-  ] } }] };
+  ] } }, buildBreadcrumbJsonLd(url, "Guías en español", false, siteName, siteUrl)] };
   return <main id="main-content" tabIndex={-1} lang="es" className={styles.page}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(graph) }} />
     <header className={styles.topbar}><Link href="/es">{siteName}</Link><nav aria-label="Idiomas"><Link href="/en" hrefLang="en">English</Link><Link href="/zh-cn" hrefLang="zh-CN">简体中文</Link><Link href="/en/menu" hrefLang="en">Menú</Link></nav></header>

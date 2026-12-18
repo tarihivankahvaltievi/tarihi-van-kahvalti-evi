@@ -17,7 +17,19 @@ export default function robots(): MetadataRoute.Robots {
         // Arama ve cevap-grounding botları wildcard kuralına zaten uyar;
         // açık grup, ileride başka genel bot politikaları eklense de keşif
         // erişimlerinin yanlışlıkla kapanmasını önler.
-        userAgent: ["Googlebot", "Bingbot", "YandexBot", "Applebot", "Yeti", "OAI-SearchBot", "PerplexityBot"],
+        userAgent: [
+          "Googlebot",
+          "Bingbot",
+          "YandexBot",
+          "Applebot",
+          "Yeti",
+          "OAI-SearchBot",
+          "ChatGPT-User",
+          "PerplexityBot",
+          "Claude-SearchBot",
+          "Claude-User",
+          "DuckAssistBot",
+        ],
         allow: "/",
         disallow: ["/api/", "/_next/server/"],
       },

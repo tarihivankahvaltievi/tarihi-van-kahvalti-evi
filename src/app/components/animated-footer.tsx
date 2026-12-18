@@ -18,7 +18,7 @@ export function AnimatedFooter({ locale = "tr" }: { locale?: string }) {
           data-aos-anchor-placement="top-bottom"
           data-aos-delay="100"
         >
-          <Link href="/" aria-label="Tarihi Van Kahvaltı Evi">
+          <Link href={isEn ? "/en" : "/"} aria-label="Tarihi Van Kahvaltı Evi">
             <Image
               src="/images/brand-emblem-colored.png"
               alt="Tarihi Van Kahvaltı Evi"
@@ -37,7 +37,7 @@ export function AnimatedFooter({ locale = "tr" }: { locale?: string }) {
           data-aos-anchor-placement="top-bottom"
           data-aos-delay="100"
         >
-          <Link href="/" aria-label="Tarihi Van Kahvaltı Evi" className={styles.brandTitleLink}>
+          <Link href={isEn ? "/en" : "/"} className={styles.brandTitleLink}>
             <span className={styles.brandName}>TARİHİ VAN KAHVALTI EVİ</span>
           </Link>
         </div>
@@ -162,7 +162,9 @@ export function AnimatedFooter({ locale = "tr" }: { locale?: string }) {
             <Link href={isEn ? "/en/blog/turkish-breakfast-istanbul" : "/van-kahvaltisi"}>{isEn ? "Breakfast Guide" : "Van Kahvaltısı"}</Link>
             {isEn && <Link href="/en/blog/classic-turkish-breakfast">Classic Turkish Breakfast</Link>}
             {isEn && <Link href="/en/blog/simit-turkish-bagel">Simit Guide</Link>}
-            <Link href="/es" hrefLang="es">Español</Link>
+            <Link href="/es" hrefLang="es" prefetch={false}>Español</Link>
+            <Link href="/ko" hrefLang="ko" prefetch={false}>한국어</Link>
+            <Link href="/zh-cn" hrefLang="zh-CN" prefetch={false}>中文</Link>
             <Link href={isEn ? "/en/coffee-taksim" : "/taksim-kafe"}>{isEn ? "Coffee near Taksim" : "Kahve Molası"}</Link>
             {!isEn && <Link href="/van-kahvaltisi-nedir">Van Kahvaltısı Nedir?</Link>}
             <Link href={isEn ? "/en/location" : "/konum"}>{isEn ? "Contact" : "İletişim"}</Link>

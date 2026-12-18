@@ -95,6 +95,10 @@ export default function LocationPage() {
         isPartOf: { "@id": `${siteUrl}/#website` },
         about: { "@id": `${siteUrl}/#restaurant` },
         mainEntity: { "@id": `${siteUrl}/#restaurant` },
+        speakable: {
+          "@type": "SpeakableSpecification",
+          cssSelector: ["#location-title", "#arrival-title", "#location-faq-title"],
+        },
         primaryImageOfPage: {
           "@type": "ImageObject",
           url: absoluteUrl("/images/street-table.webp"),

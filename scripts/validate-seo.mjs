@@ -767,6 +767,14 @@ for (const route of routes) {
   assert(restaurant?.sameAs?.some((url) => url.includes("d34166952-")), `${routeLabel}: doğru Tripadvisor işletme kimliği eksik`);
   assert(!restaurant?.sameAs?.some((url) => url.includes("d2279958-")), `${routeLabel}: Cihangir işletmesi sameAs içine karışmış`);
   assert(restaurant?.menu === route.restaurantMenu, `${routeLabel}: restoran menü URL'si yanlış`);
+  assert(
+    restaurant?.amenityFeature?.length === 3 && restaurant.amenityFeature.every((feature) => feature.value === true),
+    `${routeLabel}: doğrulanmış çalışma/Wi-Fi olanakları eksik`,
+  );
+  assert(
+    restaurant?.department?.["@type"] === "CafeOrCoffeeShop" && restaurant.department.name === "Kafka Cafe",
+    `${routeLabel}: Kafka Cafe department şeması eksik`,
+  );
 
   const menu = graphDocument["@graph"].find((node) => node["@type"] === "Menu");
   if (route.types.includes("Menu")) {
@@ -901,6 +909,10 @@ for (const route of legalRoutes) {
   assert(canonicalMatches[0][1] === route.canonical, `${route.path}: canonical yanlış`);
   assert(!/<meta\s+name="robots"\s+content="[^"]*noindex/i.test(html), `${route.path}: noindex olmamalı`);
   assert((visibleHtml(html).match(/<h1\b/gi) ?? []).length === 1, `${route.path}: tam bir H1 bulunmalı`);
+  const legalScripts = [...html.matchAll(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/gi)];
+  assert(legalScripts.length === 1, `${route.path}: yasal sayfa JSON-LD eksik`);
+  const legalGraph = JSON.parse(legalScripts[0][1])["@graph"] ?? [];
+  assert(legalGraph.some((node) => node["@type"] === "WebPage") && legalGraph.some((node) => node["@type"] === "BreadcrumbList"), `${route.path}: WebPage ve BreadcrumbList şeması eksik`);
 }
 
 for (const [canonical, alternates] of checkedAlternates) {
@@ -1027,7 +1039,8 @@ for (let start = 0; start < imagePaths.length; start += 6) {
 for (const fontPath of ["/fonts/causten/Causten-Regular.woff2", "/fonts/noctado/NOCTADO.woff2"]) {
   const response = await fetchWithRetry(fontPath, 3, { method: "HEAD" });
   assert(response.status === 200, `Font: ${fontPath} erişilebilir olmalı`);
-  assert(response.headers.get("cache-control")?.includes("max-age=604800"), `Font: ${fontPath} haftalık önbellek eksik`);
+  const cc = response.headers.get("cache-control") ?? "";
+  assert(cc.includes("max-age=31536000") && cc.includes("immutable"), `Font: ${fontPath} uzun süreli immutable önbellek eksik`);
 }
 console.log(`Googlebot: ${sitemapUrls.length} sayfada JS gerektirmeyen HTML; ${imagePaths.length} benzersiz sitemap görselinde HTTP 200 doğrulandı.`);
 
@@ -1113,7 +1126,7 @@ for (const sitemapPath of sitemapPaths) {
 
 const robots = await (await fetchWithRetry("/robots.txt")).text();
 assert(robots.includes("User-Agent: *"), "robots.txt: genel bot kuralı eksik");
-for (const userAgent of ["Googlebot", "Bingbot", "YandexBot", "Applebot", "Yeti", "OAI-SearchBot", "PerplexityBot"]) {
+for (const userAgent of ["Googlebot", "Bingbot", "YandexBot", "Applebot", "Yeti", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Claude-SearchBot", "Claude-User", "DuckAssistBot"]) {
   assert(robots.includes(`User-Agent: ${userAgent}`), `robots.txt: ${userAgent} keşif kuralı eksik`);
 }
 assert(robots.includes(`${canonicalSiteUrl}/sitemap.xml`), "robots.txt: sitemap eksik");
@@ -1134,6 +1147,9 @@ for (const url of [russianBreakfastBlogUrl, arabicBreakfastBlogUrl, japaneseHone
   assert(llms.includes(url), `llms.txt: dil rehberi eksik (${url})`);
 }
 assert(llms.includes("not a confirmed booking"), "llms.txt: talep ile onaylanmış rezervasyon ayrımı eksik");
+assert(llms.includes("Address disambiguation"), "llms.txt: adres ayrıştırma notu eksik");
+assert(llms.includes("Quick menu highlights"), "llms.txt: öne çıkan menü özeti eksik");
+assert(llms.includes("official English answers"), "llms.txt: İngilizce SSS bölümü eksik");
 
 const adminResponse = await fetchWithRetry("/admin");
 const adminHtml = await adminResponse.text();

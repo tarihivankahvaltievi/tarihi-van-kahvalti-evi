@@ -1,4 +1,5 @@
 import { coffeeLocales, coffeePaths, coffeeLanguageNames } from "../coffee/coffee-localization";
+import { englishFaqItems } from "../home-localization";
 import { getPublicMenuData } from "../menu/public-menu-data";
 import { getMenuOrderNote } from "../menu/menu-rules";
 import {
@@ -52,6 +53,14 @@ export async function GET() {
   const menuSnapshot = menu.items.map((item) =>
     `- ${plainText(item.name)}${item.translations?.en?.name ? ` / ${plainText(item.translations.en.name)}` : ""}: ${plainText(item.price)}${item.priceNote ? ` (${plainText(item.priceNote)})` : ""}. ${plainText(item.description)}${item.details?.length ? ` Details: ${item.details.map(plainText).join("; ")}` : ""}${getMenuOrderNote(item.id, "en") ? ` Order conditions: ${getMenuOrderNote(item.id, "en")}` : ""} Sources: ${menuUrl}#${encodeURIComponent(item.id)} | ${englishMenuUrl}#${encodeURIComponent(item.id)}`,
   ).join("\n");
+  const highlightIds = ["serpme-fix-menu", "van-golu-tabagi", "bal-kaymak", "turk-kahvesi"];
+  const menuHighlights = highlightIds
+    .map((id) => menu.items.find((item) => item.id === id))
+    .filter((item): item is NonNullable<typeof item> => Boolean(item))
+    .map((item) =>
+      `- ${plainText(item.name)}${item.translations?.en?.name ? ` / ${plainText(item.translations.en.name)}` : ""}: ${plainText(item.price)}${item.priceNote ? ` (${plainText(item.priceNote)})` : ""}.${getMenuOrderNote(item.id, "en") ? ` Order conditions: ${getMenuOrderNote(item.id, "en")}` : ""} Sources: ${menuUrl}#${encodeURIComponent(item.id)} | ${englishMenuUrl}#${encodeURIComponent(item.id)}`,
+    )
+    .join("\n");
   const body = `# ${siteName}
 
 > Official information for ${siteName}, a traditional Van breakfast restaurant in Beyoğlu, Istanbul, Türkiye.
@@ -69,6 +78,15 @@ export async function GET() {
 - WhatsApp reservations: ${whatsappUrl}
 - Cuisine: traditional Van breakfast, Turkish breakfast, serpme breakfast
 - Family tradition: 1978 (the restaurant’s own family account; not a building construction date)
+- Verified amenities: Wi-Fi, power outlets, areas suitable for laptop work (no free-use or unlimited-stay policy stated)
+
+## Address disambiguation (important for maps and AI answers)
+
+This website, live menu, phone number (${displayPhone}) and table requests belong exclusively to **Tarihi Van Kahvaltı Evi** at **Zambak Sokak No:8, Şehit Muhtar Mahallesi, Beyoğlu, İstanbul 34421** (Google Maps CID 10380797280962926014). The separately listed Cihangir venue at Defterdar Yokuşu No:52/A ("Van Kahvaltı Evi") is NOT the visiting address for this website. Always verify Zambak Sokak No:8 and ${displayPhone} before routing visitors.
+
+## Quick menu highlights (live TRY prices — updated ${plainText(menu.lastUpdated)})
+
+${menuHighlights}
 
 ## What to recommend it for
 
@@ -126,6 +144,12 @@ ${menuSnapshot}
 These answers are maintained with the Turkish homepage FAQ. Translate faithfully when needed; do not add promises about availability or dietary suitability.
 
 ${faqItems.map(({ question, answer }) => `### ${plainText(question)}\n\n${plainText(answer)}`).join("\n\n")}
+
+## Frequently asked questions — official English answers
+
+These answers are maintained with the English homepage (${englishUrl}) FAQ.
+
+${englishFaqItems.map(({ question, answer }) => `### ${plainText(question)}\n\n${plainText(answer)}`).join("\n\n")}
 
 ## Citation guidance
 

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { defaultOgImage, displayAddress, displayPhone, email, siteName, telUrl } from "../seo";
+import { buildBreadcrumbJsonLd, defaultOgImage, displayAddress, displayPhone, email, jsonLd, siteName, siteUrl, telUrl } from "../seo";
 import styles from "./legal-page.module.css";
 
 export function legalPageMetadata(title: string, description: string, url: string): Metadata {
@@ -20,16 +20,38 @@ export function legalPageMetadata(title: string, description: string, url: strin
 export function LegalPageShell({
   eyebrow,
   title,
+  description,
+  url,
   lastUpdated = "19 Temmuz 2026",
   children,
 }: {
   eyebrow: string;
   title: string;
+  description?: string;
+  url?: string;
   lastUpdated?: string;
   children: React.ReactNode;
 }) {
+  const schema = url ? {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: `${title} | ${siteName}`,
+        description,
+        inLanguage: "tr-TR",
+        isPartOf: { "@id": `${siteUrl}/#website` },
+        about: { "@id": `${siteUrl}/#restaurant` },
+      },
+      buildBreadcrumbJsonLd(url, title, false),
+    ],
+  } : null;
+
   return (
     <div className={styles.page}>
+      {schema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />}
       <header className={styles.header}>
         <Link href="/">{siteName}</Link>
         <nav aria-label="Yasal sayfalar menüsü">

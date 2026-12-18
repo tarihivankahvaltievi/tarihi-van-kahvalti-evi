@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { CalendarCheck2, MapPin, MessageCircle, Phone, X } from "lucide-react";
 import styles from "./menu.module.css";
 import type { MenuCategory, MenuItem } from "./menu-data";
@@ -330,7 +329,7 @@ export function MenuExperience({
             fill
             loading="eager"
             fetchPriority="high"
-            sizes="100vw"
+            sizes="(max-width: 1440px) 100vw, 1440px"
             quality={75}
           />
         </div>
@@ -446,25 +445,19 @@ export function MenuExperience({
             {/* Desktop Left Image Preview (.menu-img-animate) */}
             <div className={styles.menuImgAnimate}>
               <div className={styles.menuImg}>
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activeItem?.id || activeChapter.id}
-                    initial={{ opacity: 0.6, scale: 1.02 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0.7 }}
-                    transition={{ duration: 0.35, ease: "easeOut" }}
-                    style={{ width: "100%", height: "100%", position: "relative" }}
-                  >
-                    <Image
-                      src={activePreviewImage}
-                      alt={activeItem?.name || "Menu item"}
-                      fill
-                      sizes="50vw"
-                      quality={84}
-                      style={{ objectFit: "cover" }}
-                    />
-                  </motion.div>
-                </AnimatePresence>
+                <div
+                  key={activeItem?.id || activeChapter.id}
+                  className={styles.previewFade}
+                >
+                  <Image
+                    src={activePreviewImage}
+                    alt={activeItem?.name || "Menu item"}
+                    fill
+                    sizes="(max-width: 1440px) 50vw, 720px"
+                    quality={80}
+                    style={{ objectFit: "cover" }}
+                  />
+                </div>
 
                 {activeItem && (
                   <div className={styles.menuImgBadge}>
@@ -605,7 +598,7 @@ export function MenuExperience({
             src="/images/balcony-breakfast.webp"
             alt="Tarihi Van Kahvaltı Evi Atmosferi"
             fill
-            sizes="100vw"
+            sizes="(max-width: 1440px) 100vw, 1440px"
             quality={80}
           />
         </div>
@@ -669,28 +662,20 @@ export function MenuExperience({
       {/* ====================================================================
           4. PRODUCT DETAIL MODAL SHEET (Mobile / Click Lightbox)
           ==================================================================== */}
-      <AnimatePresence>
-        {modalItem && (
-          <div className={styles.sheetOverlay}>
-            <motion.div
-              className={styles.sheetBackdrop}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={handleCloseModal}
-            />
+      {modalItem && (
+        <div className={styles.sheetOverlay}>
+          <div
+            className={`${styles.sheetBackdrop} ${styles.sheetBackdropAnimate}`}
+            onClick={handleCloseModal}
+          />
 
-            <motion.div
-              className={styles.sheetDialog}
-              ref={dialogRef}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="menu-detail-title"
-              initial={{ opacity: 0, scale: 0.94, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.94, y: 20 }}
-              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            >
+          <div
+            className={`${styles.sheetDialog} ${styles.sheetDialogAnimate}`}
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="menu-detail-title"
+          >
               <button
                 ref={closeButtonRef}
                 type="button"
@@ -748,10 +733,9 @@ export function MenuExperience({
                   {isEn ? "Request a Table" : "Masa Talebi Gönder"}
                 </Link>
               </div>
-            </motion.div>
+            </div>
           </div>
         )}
-      </AnimatePresence>
     </main>
   );
 }

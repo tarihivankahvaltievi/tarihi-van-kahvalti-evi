@@ -11,7 +11,7 @@ import {
 } from "../../seo";
 import styles from "../../konum/location.module.css";
 
-const title = "Directions from Taksim & Opening Hours | Tarihi Van Kahvaltı Evi";
+const title = "Taksim Directions & Hours | Tarihi Van Kahvaltı Evi";
 const description = "Find Tarihi Van Kahvaltı Evi at Zambak Street No:8, Beyoğlu. Walking directions from Taksim, opening hours, English menu and table requests.";
 const hours = `Every day ${openingHours.opens}–${openingHours.closes}`;
 const questions = [
@@ -35,7 +35,7 @@ export default function EnglishLocationPage() {
   const graph = {
     "@context": "https://schema.org", "@graph": [
       buildRestaurantJsonLd(false),
-      { "@type": "WebPage", "@id": `${englishLocationUrl}#webpage`, url: englishLocationUrl, name: title, description, inLanguage: "en", about: { "@id": `${siteUrl}/#restaurant` }, mainEntity: { "@id": `${siteUrl}/#restaurant` }, isPartOf: { "@id": `${siteUrl}/#website` }, translationOfWork: { "@id": `${locationUrl}#webpage` } },
+      { "@type": "WebPage", "@id": `${englishLocationUrl}#webpage`, url: englishLocationUrl, name: title, description, inLanguage: "en", about: { "@id": `${siteUrl}/#restaurant` }, mainEntity: { "@id": `${siteUrl}/#restaurant` }, isPartOf: { "@id": `${siteUrl}/#website` }, translationOfWork: { "@id": `${locationUrl}#webpage` }, speakable: { "@type": "SpeakableSpecification", cssSelector: ["#location-title", "#arrival-title", "#location-faq-title"] } },
       buildBreadcrumbJsonLd(englishLocationUrl, "Directions", false, "Home", englishUrl),
       buildFaqJsonLd(questions, englishLocationUrl, false, "en"),
     ],
@@ -47,7 +47,7 @@ export default function EnglishLocationPage() {
         <section className={styles.hero} aria-labelledby="location-title">
           <div className={styles.heroCopy}>
             <p className={styles.routeLabel}>Taksim · Beyoğlu · Istanbul</p>
-            <h1 id="location-title">Tarihi Van Kahvaltı Evi<span>How to find us</span></h1>
+            <h1 id="location-title">Tarihi Van Kahvaltı Evi <span>How to find us</span></h1>
             <p className={styles.heroLead}>Join us for Van breakfast on Zambak Street No:8, within walking distance of Taksim Square and İstiklal Avenue. Use our map pin to plan your route to the restaurant.</p>
             <div className={styles.heroActions} data-analytics-surface="location_en">
               <a className={styles.primaryAction} href={mapsUrl} target="_blank" rel="noopener noreferrer"><Navigation size={18} aria-hidden="true" /> Get directions</a>

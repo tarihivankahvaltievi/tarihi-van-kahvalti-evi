@@ -143,7 +143,7 @@
   z-index: 15;
   margin-top: -50px;
   padding: 60px 0 110px;
-  background: url("/hamour/section-3-bg-bot.jpg") center top/cover no-repeat #f2e3d0;
+  background: url("/hamour/section-3-bg-bot.webp") center top/cover no-repeat #f2e3d0;
 }
 
 @media (max-width: 992px) {
@@ -1148,14 +1148,14 @@
 }
 
 .menuQuickWhatsapp {
-  background: #1f9d55;
-  border-color: #1c8549;
+  background: #14753d;
+  border-color: #116233;
   color: #ffffff;
 }
 
 .menuQuickWhatsapp:hover {
-  background: #188246;
-  border-color: #146c3a;
+  background: #0f5e30;
+  border-color: #0c4d27;
   color: #ffffff;
 }
 
@@ -1185,9 +1185,47 @@
 }
 
 .section4BtnWhatsapp {
-  background: #1f9d55 !important;
-  border-color: #1f9d55 !important;
+  background: #14753d !important;
+  border-color: #14753d !important;
   color: #ffffff !important;
+}
+
+.previewFade {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  animation: menuPreviewFade 300ms ease-out;
+}
+
+@keyframes menuPreviewFade {
+  from { opacity: 0.65; transform: scale(1.02); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.sheetBackdropAnimate {
+  animation: sheetFadeIn 180ms ease-out;
+}
+
+.sheetDialogAnimate {
+  animation: sheetSlideUp 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes sheetFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes sheetSlideUp {
+  from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.96); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .previewFade,
+  .sheetBackdropAnimate,
+  .sheetDialogAnimate {
+    animation: none;
+  }
 }
 
 @media (max-width: 768px) {

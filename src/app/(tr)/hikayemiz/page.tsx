@@ -12,16 +12,16 @@ import {
   storyUrl,
 } from "../../seo";
 
-const storyTitle = "1978'den Beri Van Sofrası | Hikâyemiz";
+const storyTitle = "Hikâyemiz (1978) | Tarihi Van Kahvaltı Evi, Beyoğlu";
 const storyDescription =
-  "Tarihi Van Kahvaltı Evi'nin 1978'den bugüne uzanan aile yolculuğu; Beyoğlu’ndaki mekân, Van kahvaltısı geleneği ve Beyoğlu'ndaki sofra kültürü.";
+  "Tarihi Van Kahvaltı Evi'nin 1978'e uzanan aile yolculuğu; Beyoğlu Zambak Sokak'taki mekân, Van kahvaltısı geleneği ve sofra kültürümüzü keşfedin.";
 
 export const metadata: Metadata = {
-  title: storyTitle,
+  title: { absolute: storyTitle },
   description: storyDescription,
   alternates: { canonical: storyUrl },
   openGraph: {
-    title: `${storyTitle} | ${siteName}`,
+    title: storyTitle,
     description: storyDescription,
     url: storyUrl,
     siteName,
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `${storyTitle} | ${siteName}`,
+    title: storyTitle,
     description: storyDescription,
     images: [absoluteUrl("/images/historic-mirror.webp")],
   },
@@ -53,7 +53,7 @@ export default function StoryPage() {
         "@type": "AboutPage",
         "@id": `${storyUrl}#webpage`,
         url: storyUrl,
-        name: `${storyTitle} | ${siteName}`,
+        name: storyTitle,
         description: storyDescription,
         inLanguage: "tr-TR",
         isPartOf: { "@id": `${siteUrl}/#website` },

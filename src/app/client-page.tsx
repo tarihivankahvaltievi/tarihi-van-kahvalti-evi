@@ -299,7 +299,7 @@ export default function ClientPage({ children, locale = "tr", navigation }: {
                     href={alternateHref}
                     hrefLang={locale === "en" ? "tr" : "en"}
                     lang={locale === "en" ? "tr" : "en"}
-                    aria-label={messages.alternateLanguageLabel}
+                    aria-label={locale === "en" ? "TR — Türkçe" : "EN — English"}
                   >
                     {locale === "en" ? "TR" : "EN"}
                   </Link>
@@ -314,7 +314,7 @@ export default function ClientPage({ children, locale = "tr", navigation }: {
                     href={alternateHref}
                     hrefLang={locale === "en" ? "tr" : "en"}
                     lang={locale === "en" ? "tr" : "en"}
-                    aria-label={messages.alternateLanguageLabel}
+                    aria-label={locale === "en" ? "TR — Türkçe" : "EN — English"}
                     onClick={() => setMenuOpen(false)}
                   >
                     {locale === "en" ? "TR" : "EN"}
@@ -451,11 +451,13 @@ export default function ClientPage({ children, locale = "tr", navigation }: {
                   <span>{locale === "en" ? "WhatsApp Reservation" : "WhatsApp Rezervasyon"}</span>
                 </a>
                 <div className="mobile-drawer-intl-list">
-                  <Link href="/en/blog/turkish-breakfast-istanbul" hrefLang="en" onClick={() => setMenuOpen(false)}>English Guide</Link>
-                  <Link href="/ru/blog/turetskiy-zavtrak-stambul" hrefLang="ru" onClick={() => setMenuOpen(false)}>Русский гид</Link>
-                  <Link href="/ar/blog/turkish-breakfast-istanbul" hrefLang="ar" onClick={() => setMenuOpen(false)}>دليل تركي</Link>
-                  <Link href="/ko" hrefLang="ko" onClick={() => setMenuOpen(false)}>한국어 안내</Link>
-                  <Link href="/ja/blog/istanbul-bal-kaymak" hrefLang="ja" onClick={() => setMenuOpen(false)}>日本語ガイド</Link>
+                  <Link href="/en/blog/turkish-breakfast-istanbul" hrefLang="en" prefetch={false} onClick={() => setMenuOpen(false)}>English Guide</Link>
+                  <Link href="/ru/blog/turetskiy-zavtrak-stambul" hrefLang="ru" prefetch={false} onClick={() => setMenuOpen(false)}>Русский гид</Link>
+                  <Link href="/ar/blog/turkish-breakfast-istanbul" hrefLang="ar" prefetch={false} onClick={() => setMenuOpen(false)}>دليل تركي</Link>
+                  <Link href="/ko" hrefLang="ko" prefetch={false} onClick={() => setMenuOpen(false)}>한국어 안내</Link>
+                  <Link href="/ja/blog/istanbul-bal-kaymak" hrefLang="ja" prefetch={false} onClick={() => setMenuOpen(false)}>日本語ガイド</Link>
+                  <Link href="/zh-cn" hrefLang="zh-CN" prefetch={false} onClick={() => setMenuOpen(false)}>中文指南</Link>
+                  <Link href="/es" hrefLang="es" prefetch={false} onClick={() => setMenuOpen(false)}>Español</Link>
                 </div>                </>}
 
               </div>
