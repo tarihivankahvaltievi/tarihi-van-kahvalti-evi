@@ -1,14 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
-  <!-- Overlapping washes, centred on the toggle at (360, 40). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <!-- Overlapping washes, centred on the toggle at (390, 210). -->
   <defs>
-    <path id="wash" d="M-309 -67 Q-288 -140 -253 -194 L178 -193 160 161 Q104 293 54 303
+    <path id="wash" d="M-309 -67 C-288 -140 -246 -97 -219 -134
+      Q-197 -160 -160 -143 C-135 -129 -112 -176 -74 -157
+      S-30 -174 -4 -166 C30 -153 35 -174 55 -155
+      S100 -165 116 -126 Q119 -103 141 -103
+      C165 -102 145 -62 162 -51 S153 -13 166 14
+      C187 57 143 62 155 97 S132 135 141 163
+      Q147 190 124 211 C101 225 116 273 89 277 Q68 281 54 303
       C19 307 16 317 4 311 S-18 301 -33 311 Q-62 330 -75 307
       C-90 279 -101 316 -129 290 S-155 289 -166 266
       C-188 224 -211 263 -231 219 S-255 222 -261 177
       Q-260 150 -282 145 C-318 136 -282 106 -307 88
       S-314 58 -307 48 C-286 18 -320 20 -319 -6 Q-301 -18 -309 -67Z"/>
   </defs>
-  <g transform="translate(360 40)" fill="white">
+  <g transform="translate(390 210)" fill="white">
     <use href="#wash" transform="rotate(9) scale(1.12)" opacity=".16"/>
     <use href="#wash" transform="rotate(-12) scale(1.08)" opacity=".32"/>
     <use href="#wash" transform="rotate(4) scale(1.035)" opacity=".6"/>

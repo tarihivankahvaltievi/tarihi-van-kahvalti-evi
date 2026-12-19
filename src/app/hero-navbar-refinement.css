@@ -861,16 +861,16 @@
   }
 }
 
-/* The mask's 90% / 10% origin stays aligned with the button as it grows.
+/* The mask's 65% / 35% origin stays aligned with the button as it grows.
    Remove the mask entirely once the wash fills the viewport. */
 @keyframes ink-bloom {
   from, to {
     mask-image: url("/icons/ink-wash.svg");
     mask-repeat: no-repeat;
-    mask-position: calc(90% + 10vw - 42.5px) calc(10% - 10dvh + 35px);
+    mask-position: calc(65% + 35vw - 42.5px) calc(35% - 35dvh + 35px);
   }
   from { mask-size: 4px 4px; }
-  to { mask-size: 193vmax 193vmax; }
+  to { mask-size: 290vmax 290vmax; }
 }
 
 @keyframes reveal-links {
