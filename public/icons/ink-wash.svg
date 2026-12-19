@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <!-- Overlapping washes, centred on the toggle at (360, 40). -->
+  <defs>
+    <path id="wash" d="M-309 -67 Q-288 -140 -253 -194 L178 -193 160 161 Q104 293 54 303
+      C19 307 16 317 4 311 S-18 301 -33 311 Q-62 330 -75 307
+      C-90 279 -101 316 -129 290 S-155 289 -166 266
+      C-188 224 -211 263 -231 219 S-255 222 -261 177
+      Q-260 150 -282 145 C-318 136 -282 106 -307 88
+      S-314 58 -307 48 C-286 18 -320 20 -319 -6 Q-301 -18 -309 -67Z"/>
+  </defs>
+  <g transform="translate(360 40)" fill="white">
+    <use href="#wash" transform="rotate(9) scale(1.12)" opacity=".16"/>
+    <use href="#wash" transform="rotate(-12) scale(1.08)" opacity=".32"/>
+    <use href="#wash" transform="rotate(4) scale(1.035)" opacity=".6"/>
+    <use href="#wash"/>
+  </g>
+</svg>

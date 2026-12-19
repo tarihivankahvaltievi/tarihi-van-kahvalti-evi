@@ -9,8 +9,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { MessageCircle } from "lucide-react";
-import { whatsappUrlFor } from "./seo";
+import { ChevronDown, Globe2, MessageCircle } from "lucide-react";
+import { openingHours, whatsappUrlFor } from "./seo";
 import { messagesFor, type SiteLocale } from "./home-localization";
 import { MobileActionBar } from "./components/mobile-action-bar";
 
@@ -44,11 +44,22 @@ export default function ClientPage({ children, locale = "tr", navigation }: {
     : messages.alternateHref;
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [guidesOpen, setGuidesOpen] = useState(false);
   const lastScrollY = useRef(0);
   const scrollFrame = useRef<number | null>(null);
   const scrolledRef = useRef(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const menuPanelRef = useRef<HTMLDivElement>(null);
+  const mobileLinks = navigation?.items ?? [
+    { href: messages.homeHref, label: locale === "en" ? "Home" : "Ana Sayfa" },
+    { href: messages.menuHref, label: locale === "en" ? "Menu & Prices" : "Menü ve Fiyatlar" },
+    { href: locale === "en" ? "/en/rezervasyon" : "/rezervasyon", label: locale === "en" ? "Reservations" : "Rezervasyon" },
+    { href: locale === "en" ? "/en/coffee-taksim" : "/taksim-kafe", label: locale === "en" ? "Coffee" : "Kahve" },
+    { href: messages.aboutHref, label: locale === "en" ? "Our Story" : "Hikâyemiz" },
+    { href: messages.galleryHref, label: messages.nav.gallery },
+    { href: messages.faqHref, label: locale === "en" ? "FAQ" : "Sık Sorulan Sorular" },
+    { href: locale === "en" ? "/en/location" : "/konum", label: messages.nav.location },
+  ];
 
   useEffect(() => {
     const updateScrollState = () => {
@@ -131,10 +142,10 @@ export default function ClientPage({ children, locale = "tr", navigation }: {
 
       if (event.key === "Tab") {
         const focusable = Array.from(
-          menuPanelRef.current?.querySelectorAll<HTMLElement>(
-            "[data-menu-title], a[href], button:not([disabled])",
+          menuPanelRef.current?.closest("header")?.querySelectorAll<HTMLElement>(
+            "a[href], button:not([disabled])",
           ) ?? [],
-        );
+        ).filter((el) => el.getClientRects().length);
 
         if (focusable.length === 0) {
           return;
@@ -155,19 +166,24 @@ export default function ClientPage({ children, locale = "tr", navigation }: {
 
     window.addEventListener("keydown", handleKeyDown);
     const menuButton = menuButtonRef.current;
-    const focusFrame = window.requestAnimationFrame(() => {
-      menuPanelRef.current?.querySelector<HTMLElement>("[data-menu-title]")?.focus();
-    });
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const desktop = window.matchMedia("(min-width: 993px)");
+    const closeOnDesktop = () => { if (desktop.matches) setMenuOpen(false); };
+    desktop.addEventListener("change", closeOnDesktop);
+    const panel = menuPanelRef.current;
+    if (panel) panel.scrollTop = 0;
+    menuButton?.focus({ preventScroll: true });
 
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
-      window.cancelAnimationFrame(focusFrame);
-      document.body.style.overflow = previousOverflow;
-      menuButton?.focus();
+      desktop.removeEventListener("change", closeOnDesktop);
+      menuButton?.focus({ preventScroll: true });
     };
   }, [menuOpen]);
+
+  useEffect(() => {
+    const panel = menuPanelRef.current;
+    if (guidesOpen && panel) panel.scrollTo({ top: panel.scrollHeight });
+  }, [guidesOpen]);
 
   useEffect(() => {
     const handleBookingRequest = (event: Event) => {
@@ -194,7 +210,8 @@ export default function ClientPage({ children, locale = "tr", navigation }: {
     <>
       <div id="top" lang={navigation?.language ?? messages.documentLanguage} className={`site-shell theme-breakfast ${isMenuPage ? "menu-page-shell" : ""} ${navigation ? "coffee-page-shell" : ""}`}>
         <header className={`header-wrapper ${scrolled ? "is-scrolled" : ""}`}>
-          <nav className="glass-nav">
+          <div className="glass-nav" role={menuOpen ? "dialog" : "navigation"}
+            aria-modal={menuOpen || undefined} aria-label={navigation?.open ?? messages.nav.aria}>
             <div className="nav-container">
               <Link
                 className="nav-logo"
@@ -327,7 +344,10 @@ export default function ClientPage({ children, locale = "tr", navigation }: {
                   aria-label={menuOpen ? closeLabel : openLabel}
                   aria-expanded={menuOpen}
                   aria-controls="mobile-drawer-menu"
-                  onClick={() => setMenuOpen((open) => !open)}
+                  onClick={() => {
+                    setGuidesOpen(false);
+                    setMenuOpen((open) => !open);
+                  }}
                 >
                   <span className="toggle-bar top-bar" />
                   <span className="toggle-bar mid-bar" />
@@ -338,140 +358,70 @@ export default function ClientPage({ children, locale = "tr", navigation }: {
 
             <div
               id="mobile-drawer-menu"
-              ref={menuPanelRef}
               className={`mobile-drawer ${menuOpen ? "open" : ""}`}
-              role="dialog"
-              aria-modal="true"
               aria-hidden={!menuOpen}
+              inert={!menuOpen}
             >
-              <ul className="mobile-links">
-                {navigation ? navigation.items.map((item) => (
-                  <li key={item.href}><Link href={item.href} className={`mobile-link ${pathname === item.href ? "active" : ""}`} aria-current={pathname === item.href ? "page" : undefined} onClick={() => setMenuOpen(false)}>{item.label}</Link></li>
-                )) : <>
-                <li>
-                  <Link
-                    href={messages.homeHref}
-                    className={`mobile-link ${pathname === "/" || pathname === "/en" ? "active" : ""}`}
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    {locale === "en" ? "HOME" : "ANA SAYFA"}
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href={messages.aboutHref}
-                    className={`mobile-link ${pathname === "/hikayemiz" ? "active" : ""}`}
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    {locale === "en" ? "OUR STORY" : "HİKAYEMİZ"}
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href={messages.menuHref}
-                    className={`mobile-link ${isMenuPage ? "active" : ""}`}
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    {locale === "en" ? "MENU" : "MENÜ"}
-                  </Link>
-                </li>
-                {(locale === "tr" || locale === "en") && (
-                  <li>
-                    <Link
-                      href={locale === "en" ? "/en/coffee-taksim" : "/taksim-kafe"}
-                      className={`mobile-link ${pathname === "/taksim-kafe" ? "active" : ""}`}
+              <div className="mobile-drawer-scroll" ref={menuPanelRef}>
+                <ul className="mobile-links">
+                  {mobileLinks.map(({ href, label }) => {
+                    const current = pathname === href.replace(/#top$/, "");
+                    return (
+                      <li key={href}>
+                        <Link href={href} className="mobile-link" aria-current={current ? "page" : undefined}
+                          onClick={() => setMenuOpen(false)}>
+                          {label}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <div className="mobile-drawer-actions">
+                  {navigation ? <nav aria-label={navigation.languageLabel} className="mobile-drawer-intl-list">
+                    {navigation.languages.map((item) => <Link key={item.href} href={item.href} hrefLang={item.language} lang={item.language} aria-current={pathname === item.href ? "page" : undefined} onClick={() => setMenuOpen(false)}>{item.label}</Link>)}
+                  </nav> : <>
+                    <p className="mobile-visit">
+                      Zambak {locale === "en" ? "St." : "Sk."} No. 8, Beyoğlu
+                      <span>{locale === "en" ? "Open daily" : "Her gün"} {openingHours.opens}–{openingHours.closes}</span>
+                    </p>
+                    <a
+                      href={whatsappUrlFor(locale)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mobile-drawer-whatsapp-btn"
+                      data-analytics-surface="mobile_drawer"
                       onClick={() => setMenuOpen(false)}
                     >
-                      {locale === "en" ? "COFFEE" : "KAHVE"}
-                    </Link>
-                  </li>
-                )}
-                <li>
-                  <Link
-                    href={locale === "en" ? "/en/rezervasyon" : "/rezervasyon"}
-                    className={`mobile-link ${isReservationPage ? "active" : ""}`}
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    {locale === "en" ? "RESERVATION" : "REZERVASYON"}
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href={messages.galleryHref}
-                    className="mobile-link"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    {locale === "en" ? "GALLERY" : "GALERİ"}
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href={messages.faqHref}
-                    className="mobile-link"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    {locale === "en" ? "FAQ" : "SSS"}
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href={locale === "en" ? "/en/location" : "/konum"}
-                    className={`mobile-link ${isLocationPage ? "active" : ""}`}
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    {locale === "en" ? "LOCATION" : "KONUM"}
-                  </Link>
-                </li>
-                </>}
-              </ul>
-              <div className="mobile-drawer-actions">
-                {navigation ? <nav aria-label={navigation.languageLabel} className="mobile-drawer-intl-list">
-                  {navigation.languages.map((item) => <Link key={item.href} href={item.href} hrefLang={item.language} lang={item.language} aria-current={pathname === item.href ? "page" : undefined} onClick={() => setMenuOpen(false)}>{item.label}</Link>)}
-                </nav> : <>
-                <Link
-                  className="mobile-drawer-lang-btn"
-                  href={alternateHref}
-                  hrefLang={locale === "en" ? "tr" : "en"}
-                  lang={locale === "en" ? "tr" : "en"}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  <span>{locale === "en" ? "Türkçe versiyona geç (TR)" : "Switch to English (EN)"}</span>
-                </Link>
-                <a
-                  href={whatsappUrlFor(locale)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mobile-drawer-whatsapp-btn"
-                  data-analytics-surface="mobile_drawer"
-                  onClick={() => {
-                    setMenuOpen(false);
-                  }}
-                >
-                  <MessageCircle size={16} />
-                  <span>{locale === "en" ? "WhatsApp Reservation" : "WhatsApp Rezervasyon"}</span>
-                </a>
-                <div className="mobile-drawer-intl-list">
-                  <Link href="/en/blog/turkish-breakfast-istanbul" hrefLang="en" prefetch={false} onClick={() => setMenuOpen(false)}>English Guide</Link>
-                  <Link href="/ru/blog/turetskiy-zavtrak-stambul" hrefLang="ru" prefetch={false} onClick={() => setMenuOpen(false)}>Русский гид</Link>
-                  <Link href="/ar/blog/turkish-breakfast-istanbul" hrefLang="ar" prefetch={false} onClick={() => setMenuOpen(false)}>دليل تركي</Link>
-                  <Link href="/ko" hrefLang="ko" prefetch={false} onClick={() => setMenuOpen(false)}>한국어 안내</Link>
-                  <Link href="/ja/blog/istanbul-bal-kaymak" hrefLang="ja" prefetch={false} onClick={() => setMenuOpen(false)}>日本語ガイド</Link>
-                  <Link href="/zh-cn" hrefLang="zh-CN" prefetch={false} onClick={() => setMenuOpen(false)}>中文指南</Link>
-                  <Link href="/es" hrefLang="es" prefetch={false} onClick={() => setMenuOpen(false)}>Español</Link>
-                </div>                </>}
-
+                      <MessageCircle size={16} />
+                      <span>{locale === "en" ? "WhatsApp Reservation" : "WhatsApp Rezervasyon"}</span>
+                    </a>
+                    <div className="mobile-guides">
+                      <button
+                        type="button"
+                        aria-expanded={guidesOpen}
+                        aria-controls="mobile-language-guides"
+                        onClick={() => setGuidesOpen(!guidesOpen)}
+                      >
+                        <Globe2 size={16} />
+                        {locale === "en" ? "Guides in other languages" : "Diğer dillerde rehberler"}
+                        <ChevronDown size={16} />
+                      </button>
+                      <div id="mobile-language-guides" className="mobile-drawer-intl-list" hidden={!guidesOpen}>
+                        <Link href="/en/blog/turkish-breakfast-istanbul" hrefLang="en" prefetch={false} onClick={() => setMenuOpen(false)}>English Guide</Link>
+                        <Link href="/ru/blog/turetskiy-zavtrak-stambul" hrefLang="ru" prefetch={false} onClick={() => setMenuOpen(false)}>Русский гид</Link>
+                        <Link href="/ar/blog/turkish-breakfast-istanbul" hrefLang="ar" prefetch={false} onClick={() => setMenuOpen(false)}>دليل تركي</Link>
+                        <Link href="/ko" hrefLang="ko" prefetch={false} onClick={() => setMenuOpen(false)}>한국어 안내</Link>
+                        <Link href="/ja/blog/istanbul-bal-kaymak" hrefLang="ja" prefetch={false} onClick={() => setMenuOpen(false)}>日本語ガイド</Link>
+                        <Link href="/zh-cn" hrefLang="zh-CN" prefetch={false} onClick={() => setMenuOpen(false)}>中文指南</Link>
+                        <Link href="/es" hrefLang="es" prefetch={false} onClick={() => setMenuOpen(false)}>Español</Link>
+                      </div>
+                    </div>
+                  </>}
+                </div>
               </div>
             </div>
-          </nav>
+          </div>
         </header>
-
-        <button
-          type="button"
-          className={`mobile-drawer-backdrop ${menuOpen ? "open" : ""}`}
-          aria-label={closeLabel}
-          tabIndex={-1}
-          onClick={() => setMenuOpen(false)}
-        />
 
         {children}
 

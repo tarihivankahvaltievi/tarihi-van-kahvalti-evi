@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CalendarCheck2, MapPin, MessageCircle, Phone, X } from "lucide-react";
+import { CalendarCheck2, ChevronDown, ChevronRight, MapPin, MessageCircle, Phone, Search, X } from "lucide-react";
 import styles from "./menu.module.css";
 import type { MenuCategory, MenuItem } from "./menu-data";
 import { localizeMenuDate, type MenuLocale } from "./menu-localization";
@@ -11,7 +11,7 @@ import { getMenuOrderNote } from "./menu-rules";
 import { getOrderingQuestions } from "./ordering-questions";
 import { OrderingGuide } from "../components/ordering-guide";
 import { trackEvent } from "../analytics";
-import { mapsUrl, openingHours, telUrl, whatsappUrlFor } from "../seo";
+import { address, mapsUrl, openingHours, telUrl, whatsappUrlFor } from "../seo";
 
 export type HamourChapter = {
   id: string;
@@ -178,6 +178,11 @@ export function getItemImage(item: MenuItem, fallback: string): string {
   return categoryFallbacks[item.category] || fallback;
 }
 
+// Accept both Turkish keyboards and unaccented searches such as "pisi".
+function searchKey(text: string) {
+  return text.toLocaleLowerCase("tr").replaceAll("ı", "i").normalize("NFD").replace(/\p{M}/gu, "");
+}
+
 interface MenuExperienceProps {
   initialItems: MenuItem[];
   initialCategories: MenuCategory[];
@@ -204,6 +209,43 @@ export function MenuExperience({
     };
     return [...initialCategories].sort((a, b) => order(a.id) - order(b.id));
   }, [initialCategories]);
+
+  const [query, setQuery] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const availableCategories = useMemo(() => orderedCategories.filter((category) =>
+    initialItems.some((item) => item.category === category.id)), [orderedCategories, initialItems]);
+  // Shared boilerplate belongs in the details, not beside every drink price.
+  const repeatedDescriptions = useMemo(() => {
+    const seen = new Set<string>();
+    const repeated = new Set<string>();
+    for (const item of initialItems) {
+      if (seen.has(item.description)) repeated.add(item.description);
+      seen.add(item.description);
+    }
+    return repeated;
+  }, [initialItems]);
+  const term = searchKey(query.trim());
+  const results = useMemo(() => {
+    if (!term) return initialItems;
+    const matchingCategories = new Set(availableCategories
+      .filter((category) => searchKey(category.label).includes(term))
+      .map((category) => category.id));
+    return initialItems.filter((item) => matchingCategories.has(item.category)
+      || searchKey(item.name).includes(term) || searchKey(item.id.replaceAll("-", " ")).includes(term));
+  }, [initialItems, availableCategories, term]);
+
+  function changeSearch(value: string) {
+    setQuery(value);
+    listRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  }
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 993px)");
+    const reset = () => { if (desktop.matches) setQuery(""); };
+    desktop.addEventListener("change", reset);
+    return () => desktop.removeEventListener("change", reset);
+  }, []);
 
   // Active Chapter
   const [activeChapterId, setActiveChapterId] = useState<string>("serpme-kahvalti");
@@ -238,6 +280,7 @@ export function MenuExperience({
       const targetCategory = initialCategories.find((category) => category.id === targetId);
       const categoryId = targetItem?.category ?? targetCategory?.id;
       if (!categoryId) return;
+      setQuery("");
       const targetChapter = HAMOUR_CHAPTERS.find((chapter) =>
         chapter.sections.some((section) => section.categories.includes(categoryId)),
       );
@@ -245,7 +288,7 @@ export function MenuExperience({
       setActiveItemId(targetItem?.id ?? initialItems.find((item) => item.category === categoryId)?.id ?? "");
       window.requestAnimationFrame(() => {
         window.requestAnimationFrame(() => {
-          document.getElementById(targetId)?.scrollIntoView({ block: "start" });
+          document.getElementById(targetId)?.scrollIntoView({ block: "start", behavior: "instant" });
         });
       });
     };
@@ -283,7 +326,6 @@ export function MenuExperience({
   useEffect(() => {
     if (!modalItem) return;
 
-    const previousOverflow = document.body.style.overflow;
     const focusFrame = window.requestAnimationFrame(() => closeButtonRef.current?.focus());
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") handleCloseModal();
@@ -301,14 +343,12 @@ export function MenuExperience({
       }
     };
 
-    document.body.style.overflow = "hidden";
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
       window.cancelAnimationFrame(focusFrame);
       window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = previousOverflow;
-      modalTriggerRef.current?.focus();
+      modalTriggerRef.current?.focus({ preventScroll: true });
     };
   }, [handleCloseModal, modalItem]);
 
@@ -338,6 +378,9 @@ export function MenuExperience({
           <h1 className={styles.bannerTitle}>
             {isEn ? "Menu & Prices" : "Menü ve Fiyatlar"}
           </h1>
+          <p className={styles.bannerHours}>
+            {isEn ? "Open daily" : "Her gün"} {openingHours.opens}–{openingHours.closes}
+          </p>
         </div>
 
       </section>
@@ -437,8 +480,47 @@ export function MenuExperience({
           </ul>
           </nav>
 
+          <div className={styles.discovery}>
+            <label className={styles.categoryPicker}>
+              {isEn ? "Categories" : "Kategoriler"} <ChevronDown size={18} aria-hidden="true" />
+              <select value="" aria-label={isEn ? "Jump to category" : "Kategoriye git"}
+                onChange={(event) => {
+                  const id = event.target.value;
+                  setQuery("");
+                  trackEvent("menu_category_select", { locale, category_id: id, surface: "menu_categories" });
+                  if (window.location.hash === "#" + id) {
+                    requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: "instant" }));
+                  } else {
+                    window.location.hash = id;
+                  }
+                }}>
+                <option value="" disabled>{isEn ? "Categories" : "Kategoriler"}</option>
+                {availableCategories.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+              </select>
+            </label>
+            <div className={styles.search} role="search">
+              <Search size={18} aria-hidden="true" />
+              <input type="search" ref={searchRef} value={query}
+                placeholder={isEn ? "Search menu" : "Menüde ara"}
+                aria-label={isEn ? "Search menu" : "Menüde ara"}
+                enterKeyHint="search"
+                onChange={(event) => changeSearch(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") event.currentTarget.blur();
+                  if (event.key === "Escape") changeSearch("");
+                }} />
+              {query && (
+                <button type="button" aria-label={isEn ? "Clear search" : "Aramayı temizle"}
+                  onClick={() => { changeSearch(""); searchRef.current?.focus({ preventScroll: true }); }}>
+                  <X size={18} />
+                </button>
+              )}
+            </div>
+          </div>
+
           {/* MENU LIST ARTICLE (.menu-list-article) */}
           <div
+            ref={listRef}
             className={styles.menuListArticle}
             aria-label={isEn ? "Complete menu" : "Tam menü"}
           >
@@ -480,8 +562,16 @@ export function MenuExperience({
             {/* Right Scrollable Menu Article (.menu-article) */}
             <div className={styles.menuArticle}>
               <div className={styles.menuArticleScroll}>
-                {orderedCategories.map((category, categoryIndex) => {
-                  const itemsInSection = initialItems.filter((item) => item.category === category.id);
+                <div role="status" className={styles.resultSummary}>
+                  {term && (isEn ? `${results.length} results` : `${results.length} sonuç`)}
+                  {term && !results.length && (
+                    <button type="button" onClick={() => changeSearch("")}>
+                      {isEn ? "Show full menu" : "Tüm menüyü göster"}
+                    </button>
+                  )}
+                </div>
+                {availableCategories.map((category, categoryIndex) => {
+                  const itemsInSection = results.filter((item) => item.category === category.id);
 
                   if (itemsInSection.length === 0) return null;
                   const isDeferred = categoryIndex > 0;
@@ -509,24 +599,24 @@ export function MenuExperience({
                         return (
                           <article
                             data-menu-item="true"
+                            data-compact={repeatedDescriptions.has(displayDesc) || undefined}
                             key={item.id}
                             id={item.id}
                             className={`${styles.menuItem} ${isCurrentActive ? styles.menuItemActive : ""}`}
                             onMouseEnter={() => setActiveItemId(item.id)}
-
                           >
                             {/* Mobile Thumbnail */}
-                            <div className={styles.menuItemThumb}>
+                            {item.image && <div className={styles.menuItemThumb}>
                               <Image
                                 src={itemImg}
-                                alt={displayName}
-                                width={72}
-                                height={72}
+                                alt=""
+                                width={160}
+                                height={160}
                                 loading={isDeferred ? "lazy" : undefined}
                               />
-                            </div>
+                            </div>}
 
-                            <div className={styles.menuItemContent}>
+                            <div className={styles.menuItemContent} data-breakfast={item.category === "kahvalti-menuleri"}>
                               <div className={styles.menuItemHeader}>
                                 <h3 className={styles.menuItemTitle}>
                                   <button type="button" className={styles.itemDetailsButton}
@@ -554,6 +644,11 @@ export function MenuExperience({
                                   {item.details.map((detail) => <li key={detail}>{detail}</li>)}
                                 </ul>
                               )}
+                              {item.category === "kahvalti-menuleri" && (
+                                <span className={styles.detailHint} aria-hidden="true">
+                                  {isEn ? "View details" : "İçeriği gör"} <ChevronRight size={14} />
+                                </span>
+                              )}
                               {item.tags && item.tags.length > 0 && (
                                 <div className={styles.menuItemTags}>
                                   {item.tags.map((tag, idx) => (
@@ -573,14 +668,13 @@ export function MenuExperience({
               </div>
             </div>
           </div>
-          {lastUpdated && <p className={styles.menuUpdated}>{isEn ? "Price record last updated" : "Fiyat kaydı son güncelleme"}: {localizeMenuDate(locale, lastUpdated)}</p>}
+          {lastUpdated && <p className={styles.menuUpdated}>{isEn ? "Prices updated" : "Fiyat güncellemesi"} · {localizeMenuDate(locale, lastUpdated)}</p>}
           <OrderingGuide questions={getOrderingQuestions(locale, initialItems)} locale={locale} />
         </div>
       </section>
 
       {/* ====================================================================
           3. SECTION-4: VENUE ATMOSPHERE (.section-4)
-          "Keyif Dolu Anlar Sizi Bekliyor!"
           ==================================================================== */}
       <section className={styles.section4}>
         {/* Top Pointed Anchor Notch */}
@@ -607,22 +701,16 @@ export function MenuExperience({
           <div className={styles.section4Row}>
             <div className={styles.section4Head}>
               <h2 className={styles.section4Title}>
-                {isEn
-                  ? "Delightful Moments Await You!"
-                  : "Keyif Dolu Anlar Sizi Bekliyor!"}
+                {isEn ? "Zambak Street No. 8" : "Zambak Sokak No. 8"}
               </h2>
               <p className={styles.section4Subtitle}>
-                {isEn
-                  ? "The enchanting atmosphere of Tarihi Van Kahvaltı Evi meets authentic flavors!"
-                  : "Tarihi Van Kahvaltı Evi'nin büyüleyici atmosferi lezzetleriyle birleşiyor!"}
+                {address.neighborhood}, {address.locality}
               </p>
             </div>
 
             <div className={styles.section4Article}>
               <p className={styles.section4Text}>
-                {isEn
-                  ? "Tarihi Van Kahvaltı Evi brings together centuries-old breakfast traditions, the atmosphere of Beyoğlu, and heartfelt Eastern hospitality to offer an authentic gourmet journey. We invite you to Tarihi Van Kahvaltı Evi to experience memorable moments in this enchanting atmosphere!"
-                  : "Tarihi Van Kahvaltı Evi, asırlık kahvaltı geleneğini, Beyoğlu'nun tarihi atmosferi ve sıcacık misafirperverliğiyle bir araya getirerek özgün bir lezzet deneyimini misafirlerine iftiharla sunuyor. Bu eşsiz atmosferde, keyif dolu anlar yaşamak için sizleri Tarihi Van Kahvaltı Evi'ne bekliyoruz!"}
+                {isEn ? "Open daily" : "Her gün"} {openingHours.opens}–{openingHours.closes}
               </p>
 
               <div className={styles.section4Actions} data-analytics-surface="menu_footer_cta">
@@ -686,7 +774,7 @@ export function MenuExperience({
                 <X size={20} />
               </button>
 
-              <div className={styles.sheetMedia}>
+              {modalItem.image && <div className={styles.sheetMedia}>
                 <Image
                   src={getItemImage(modalItem, activeChapter.heroImageFallback)}
                   alt={modalItem.name}
@@ -694,7 +782,7 @@ export function MenuExperience({
                   style={{ objectFit: "cover" }}
                   sizes="(max-width: 600px) 100vw, 540px"
                 />
-              </div>
+              </div>}
 
               <div className={styles.sheetBody}>
                 <div className={styles.sheetTitleRow}>

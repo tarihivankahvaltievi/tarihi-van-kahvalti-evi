@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { messagesFor, type SiteLocale } from "../home-localization";
-import { Star } from "lucide-react";
+import { Pause, Play, Star } from "lucide-react";
 import { googleMapsSnapshot } from "../seo";
 
 type HeroSlide = {
@@ -43,35 +43,59 @@ const heroSlides: HeroSlide[] = [
 
 export function VanHeroParallax({ locale = "tr" }: { locale?: SiteLocale }) {
   const messages = messagesFor(locale);
+  const hero = useRef<HTMLElement>(null);
+  const [paused, setPaused] = useState(false);
+  const [inView, setInView] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [tabVisible, setTabVisible] = useState(true);
+  const [readySlide, setReadySlide] = useState(0);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [previousSlide, setPreviousSlide] = useState<number | null>(null);
-  const [readySlide, setReadySlide] = useState(0);
+
   useEffect(() => {
-    if (previousSlide === null || readySlide !== currentSlide) return;
-    const timer = setTimeout(() => setPreviousSlide(null), 1500);
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting));
+    if (hero.current) observer.observe(hero.current);
+    const syncVisibility = () => setTabVisible(!document.hidden);
+    document.addEventListener("visibilitychange", syncVisibility);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", syncVisibility);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (previousSlide === null) return;
+    const timer = setTimeout(() => setPreviousSlide(null), 1600);
     return () => clearTimeout(timer);
-  }, [currentSlide, readySlide, previousSlide]);
+  }, [previousSlide]);
 
   const handleSelectSlide = (index: number) => {
     if (index === currentSlide) return;
-    // Keep the last decoded photograph visible on a slow connection.
-    setPreviousSlide(index === readySlide ? null : readySlide);
     setCurrentSlide(index);
+    // Returning to the outgoing photograph doesn't fire another image load.
+    if (index === previousSlide) {
+      const outgoing = hero.current?.querySelector(".is-exiting img");
+      outgoing?.getAnimations().forEach((animation) => { animation.currentTime = 0; });
+      setPreviousSlide(readySlide);
+      setReadySlide(index);
+    }
   };
 
   return (
-    <section className="hero-section hero-cinematic" aria-label={messages.hero.aria}>
+    <section ref={hero} className="hero-section hero-cinematic" aria-label={messages.hero.aria}
+      data-playing={loaded && inView && tabVisible && !paused}>
       {/* Inactive photographs stay out of the DOM until selected. Lazy images
           stacked inside the viewport can still download and compete with LCP. */}
       {heroSlides.map((slide, index) => {
         const isActive = index === readySlide;
-        const isExiting = index === previousSlide && readySlide === currentSlide;
+        const isExiting = index === previousSlide;
+        const arriving = isActive && previousSlide !== null;
         if (!isActive && index !== previousSlide && index !== currentSlide) return null;
 
         return (
           <div
             key={slide.image}
-            className={`hero-slide hero-slide-${(index % 3) + 1} ${index === 0 ? "is-initial" : ""} ${isActive ? "is-active" : ""} ${isExiting ? "is-exiting" : ""}`}
+            className={`hero-slide hero-slide-${(index % 3) + 1} ${isActive ? "is-active" : ""} ${isExiting ? "is-exiting" : ""} ${arriving ? "is-arriving" : ""}`}
             aria-hidden={!isActive}
           >
             <Image
@@ -83,12 +107,24 @@ export function VanHeroParallax({ locale = "tr" }: { locale?: SiteLocale }) {
               loading="eager"
               fetchPriority={index === 0 ? "high" : undefined}
               onLoad={() => {
-                if (index === currentSlide) setReadySlide(index);
+                if (index !== currentSlide) return;
+                setLoaded(true);
+                if (readySlide !== index) {
+                  setPreviousSlide(readySlide);
+                  setReadySlide(index);
+                }
+              }}
+              onAnimationEnd={() => {
+                // The zoom itself is the clock, so pause/resume keeps its position.
+                if (isActive && currentSlide === index) {
+                  handleSelectSlide((index + 1) % heroSlides.length);
+                }
               }}
               onError={() => {
-                if (index !== currentSlide || index === readySlide) return;
-                setCurrentSlide(readySlide);
-                setPreviousSlide(null);
+                if (index !== currentSlide) return;
+                const next = (index + 1) % heroSlides.length;
+                setCurrentSlide(next);
+                if (next === readySlide) setPaused(true);
               }}
               className="hero-slide-image"
             />
@@ -163,6 +199,16 @@ export function VanHeroParallax({ locale = "tr" }: { locale?: SiteLocale }) {
             aria-current={index === currentSlide ? "true" : undefined}
           />
         ))}
+        <button
+          className="hero-playback"
+          type="button"
+          aria-label={paused
+            ? (locale === "en" ? "Resume slideshow" : "Fotoğraf geçişlerini sürdür")
+            : (locale === "en" ? "Pause slideshow" : "Fotoğraf geçişlerini duraklat")}
+          onClick={() => setPaused(!paused)}
+        >
+          {paused ? <Play size={16} fill="currentColor" /> : <Pause size={16} fill="currentColor" />}
+        </button>
       </div>
     </section>
   );

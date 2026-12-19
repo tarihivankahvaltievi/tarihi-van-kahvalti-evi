@@ -148,56 +148,64 @@
 }
 
 .hero-cinematic .hero-slide {
-  position: absolute;
-  inset: -1.5%;
-  z-index: 0;
-  width: 103%;
-  height: 103%;
   opacity: 0;
-  pointer-events: none;
-  transform: scale(1.015) translate3d(0, 0, 0);
-  transform-origin: 50% 48%;
-  transition:
-    opacity 1.45s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 1.45s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity, transform;
+  transform: none;
+}
+
+.hero-cinematic .hero-slide.is-active,
+.hero-cinematic .hero-slide.is-exiting {
+  opacity: 1;
+}
+
+.hero-cinematic .hero-slide.is-arriving {
+  animation: photo-dissolve 1.5s cubic-bezier(.38, 0, .25, 1) both;
+}
+
+@keyframes photo-dissolve {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .hero-cinematic .hero-slide-image {
-  object-fit: cover;
   object-position: center;
+  transform-origin: inherit;
 }
 
-.hero-cinematic .hero-slide-2 {
-  transform-origin: 42% 52%;
+.hero-cinematic .hero-slide-2 { transform-origin: 42% 52%; }
+.hero-cinematic .hero-slide-3 { transform-origin: 58% 48%; }
+
+.hero-playback {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: #ffebc8;
+  background: transparent;
+  border: 0;
 }
 
-.hero-cinematic .hero-slide-3 {
-  transform-origin: 58% 48%;
+@media (prefers-reduced-motion: no-preference) {
+  .hero-cinematic .is-active .hero-slide-image,
+  .hero-cinematic .is-exiting .hero-slide-image {
+    animation: hero-camera-drift 8s cubic-bezier(.3, .1, .6, 1) both;
+  }
+
+  .hero-cinematic[data-playing="false"] .hero-slide-image,
+  .hero-cinematic:has(.indicator-dot:focus-visible) .hero-slide-image,
+  .site-shell:has(.mobile-toggle.open) .hero-slide-image {
+    animation-play-state: paused;
+  }
 }
 
-.hero-cinematic .hero-slide.is-active {
-  z-index: 2;
-  opacity: 1;
-  animation: hero-camera-drift 8.2s cubic-bezier(0.32, 0, 0.22, 1) both;
-}
-
-.hero-cinematic .hero-slide.is-initial.is-active {
-  opacity: 1;
-  animation: none;
-  transform: scale(1.015) translate3d(0, 0, 0);
-  will-change: auto;
-}
-
-.hero-cinematic .hero-slide.is-exiting {
-  z-index: 1;
-  opacity: 0;
-  transform: scale(1.1) translate3d(-0.5%, -0.3%, 0);
+@media (hover: hover) {
+  .hero-cinematic:has(.indicator-dot:hover) .hero-slide-image {
+    animation-play-state: paused;
+  }
 }
 
 @keyframes hero-camera-drift {
-  from { transform: scale(1.015) translate3d(0, 0, 0); }
-  to { transform: scale(1.09) translate3d(-0.45%, -0.25%, 0); }
+  from { transform: scale(1); }
+  to { transform: scale(1.105); }
 }
 
 .hero-cinematic .hero-overlay {
@@ -312,15 +320,15 @@
 }
 
 .hero-cinematic .indicator-dot {
-  height: 32px;
-  width: 26px;
+  height: 44px;
+  width: 30px;
   border-radius: 0;
   background: linear-gradient(#fff9,#fff9) center / 100% 2px no-repeat;
 }
 
 .hero-cinematic .indicator-dot.active {
-  width: 34px;
-  height: 32px;
+  width: 30px;
+  height: 44px;
   border-radius: 0;
   background: linear-gradient(#edcb8a,#edcb8a) center / 100% 2px no-repeat;
 }
@@ -480,29 +488,6 @@
     transform: rotate(45deg) translateY(-5px) translateX(-5px) !important;
   }
 
-  .mobile-drawer {
-    top: 70px !important;
-    background: #3e2020 !important;
-    border-bottom: 1px solid rgba(247, 219, 171, 0.2) !important;
-    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.45) !important;
-  }
-
-  .mobile-drawer .mobile-links .mobile-link {
-    font-family: "NOCTADO", Georgia, serif !important;
-    font-size: 1.25rem !important;
-    color: #f7dbab !important;
-    letter-spacing: 0.08em !important;
-    padding: 0.9rem 1.5rem !important;
-    border-bottom: 1px solid rgba(247, 219, 171, 0.08) !important;
-    transition: color 0.3s ease, padding-left 0.3s ease !important;
-  }
-
-  .mobile-drawer .mobile-links .mobile-link:hover,
-  .mobile-drawer .mobile-links .mobile-link.active {
-    color: #ffffff !important;
-    padding-left: 1.85rem !important;
-  }
-
   .hero-section.hero-cinematic {
     height: calc(90svh - 64px);
     min-height: 590px;
@@ -520,7 +505,7 @@
 
   .hero-cinematic .hero-overlay {
     background:
-      linear-gradient(180deg, #170907d9 0%, #1709070a 26%, #17090714 44%, #170907bd 75%, #170907f2 100%) !important;
+      linear-gradient(180deg, #170907d9 0%, #1709070a 26%, #17090726 41%, #17090788 61%, #170907bd 75%, #170907f2 100%) !important;
   }
 
   .hero-cinematic .hero-content {
@@ -570,7 +555,7 @@
 
   .hero-cinematic .carousel-indicators {
     right: auto;
-    bottom: clamp(50px, 8svh, 82px) !important;
+    bottom: clamp(30px, 7svh, 76px) !important;
     left: 50%;
     transform: translateX(-50%);
   }
@@ -598,14 +583,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-cinematic .hero-slide,
-  .hero-cinematic .hero-slide.is-active,
-  .hero-action-arrow,
-  .mobile-toggle .toggle-bar {
-    animation: none !important;
-    transition-duration: 0.01ms !important;
-    transform: none !important;
-  }
+  .hero-playback { display: none; }
+  .hero-cinematic .hero-slide.is-arriving { animation-duration: 160ms !important; }
+  .mobile-toggle .toggle-bar { transition: none !important; }
 }
 
 @media (max-width: 768px) {
@@ -708,20 +688,192 @@
 }
 
 
-.theme-breakfast:has(.hero-cinematic) .header-wrapper:not(.is-scrolled):not(:has(.mobile-toggle.open)) {
+.theme-breakfast:has(.hero-cinematic) .header-wrapper:not(.is-scrolled) {
   background: linear-gradient(#180907dc, #18090766 72%, transparent) !important;
   border: 0 !important;
 }
 
 @media (max-width: 992px) {
-  .theme-breakfast:has(.hero-cinematic) .nav-language-mobile,
-  .theme-breakfast:has(.hero-cinematic) .mobile-toggle {
+  .theme-breakfast .nav-language-mobile,
+  .theme-breakfast .mobile-toggle {
     border: 0 !important;
     background: transparent !important;
     box-shadow: none !important;
   }
 
-  .theme-breakfast:has(.hero-cinematic) .toggle-bar {
+  .theme-breakfast .toggle-bar {
     background: #ffebc8 !important;
   }
+
+  .theme-breakfast.menu-page-shell .header-wrapper:not(.is-scrolled) {
+    background: linear-gradient(#180907fa, #18090799 68%, transparent) !important;
+    border: 0 !important;
+  }
+
+  html:has(.mobile-toggle.open) {
+    overflow: hidden !important;
+  }
+
+  .nav-container {
+    position: relative;
+    z-index: 2;
+  }
+
+  .mobile-drawer {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    inset: 0 0 auto;
+    height: 100vh;
+    height: 100dvh;
+    padding-top: 70px;
+    background: #311416;
+    color: #fff4dd;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 220ms ease, visibility 0s 220ms;
+    isolation: isolate;
+  }
+
+  .mobile-drawer-scroll {
+    mask-image: linear-gradient(transparent, black 8px);
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 4svh 7vw calc(10px + env(safe-area-inset-bottom));
+  }
+
+  .mobile-drawer::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background:
+      linear-gradient(180deg, #311416 4%, transparent 38%, transparent 59%, #311416 92%),
+      linear-gradient(90deg, #311416 2%, #311416dc 32%, #31141620 102%),
+      url("/images/atmosphere-banner-bg.webp") 32% center / cover;
+  }
+
+  .mobile-drawer.open {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity 160ms ease;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mobile-drawer.open {
+      animation: ink-bloom 720ms cubic-bezier(.42, .04, .19, 1);
+    }
+    .mobile-drawer.open > * {
+      animation: reveal-links 380ms 240ms ease-out both;
+    }
+  }
+
+  @media (max-height: 640px) {
+    .mobile-drawer-scroll { padding-top: 8px; }
+    .mobile-drawer .mobile-drawer-actions { padding-top: 12px; }
+    .mobile-drawer .mobile-visit { margin-bottom: 8px; }
+  }
+
+  .mobile-links {
+    margin-block: auto;
+    list-style: none;
+  }
+
+  .mobile-link {
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    min-height: clamp(45px, 6.7svh, 68px);
+    font: 400 clamp(1.6rem, min(7.6vw, 4.2svh), 2.45rem)/1.18 "NOCTADO", Georgia, serif;
+    text-shadow: 0 1px 10px #240608;
+  }
+
+  .mobile-link[aria-current], .mobile-link:hover {
+    color: #ffda93;
+  }
+
+  .mobile-link[aria-current]::after {
+    content: "";
+    width: 32px;
+    height: 26px;
+    margin-inline-start: 12px;
+    background: url("/images/brand-emblem-colored.png") center / contain no-repeat;
+  }
+
+  .mobile-drawer-actions {
+    padding-top: 4svh;
+    font: 500 1rem/1.4 "Causten", sans-serif;
+    max-width: 520px;
+  }
+
+  .mobile-visit {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    justify-content: space-between;
+    margin: 0 0 14px;
+    font-size: .94rem;
+    color: #ffe4b5;
+    text-shadow: 0 1px 4px #23090a;
+  }
+
+  .mobile-drawer-whatsapp-btn, .mobile-guides button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 49px;
+    cursor: pointer;
+  }
+
+  .mobile-drawer-whatsapp-btn {
+    background: #f7dbab;
+    border-radius: 3px;
+    color: #361417;
+    font-weight: 700;
+  }
+
+  .mobile-guides button {
+    margin-top: 6px;
+    width: 100%;
+    font-size: .95rem;
+  }
+
+  .mobile-drawer-intl-list[hidden] { display: none; }
+  .mobile-guides button[aria-expanded="true"] svg:last-child { transform: rotate(180deg); }
+
+  .mobile-drawer-intl-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 20px;
+  }
+
+  .mobile-drawer-intl-list a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* The mask's 90% / 10% origin stays aligned with the button as it grows.
+   Remove the mask entirely once the wash fills the viewport. */
+@keyframes ink-bloom {
+  from, to {
+    mask-image: url("/icons/ink-wash.svg");
+    mask-repeat: no-repeat;
+    mask-position: calc(90% + 10vw - 42.5px) calc(10% - 10dvh + 35px);
+  }
+  from { mask-size: 4px 4px; }
+  to { mask-size: 193vmax 193vmax; }
+}
+
+@keyframes reveal-links {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
