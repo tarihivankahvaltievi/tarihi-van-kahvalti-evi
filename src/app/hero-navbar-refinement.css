@@ -28,45 +28,33 @@
 }
 
 .nav-logo {
-  display: flex !important;
-  align-items: center !important;
-  gap: 0.75rem !important;
-  text-decoration: none !important;
+  gap: 0.45rem;
+  flex-shrink: 0;
 }
 
-.nav-logo-emblem {
-  width: 34px !important;
-  height: 44px !important;
-  flex-shrink: 0 !important;
+.nav-logo .nav-logo-emblem {
+  width: 60px;
+  height: 60px;
 }
 
 .nav-logo-text {
-  flex-shrink: 0;
+  text-shadow: 0 1px 4px #1a0b09, 0 0 10px #1a0b09;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   color: #ffe5b5;
-  font: 700 9px/1 "Causten", sans-serif;
-  white-space: nowrap;
-}
-
-.nav-logo-provenance {
-  font-size: 8px;
-  letter-spacing: 0.19em;
 }
 
 .nav-logo-main {
-  width: 134px;
-  height: auto;
+  width: 6.65em;
+  text-align: center;
+  text-wrap: balance;
+  font: 600 19px/1.04 Georgia, serif;
 }
 
-.nav-logo-sub {
-  letter-spacing: 0.31em;
-  padding-left: 0.31em;
-}
-
-@media (max-width: 360px) {
-  .nav-logo-main { width: 116px; }
-  .nav-logo-sub { letter-spacing: 0.21em; }
+.nav-logo-provenance {
+  font: 700 9px/1 "Causten", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
 }
 
 .header-wrapper .nav-links {
@@ -367,17 +355,14 @@
     justify-content: space-between !important;
   }
 
-  .nav-logo {
-    display: flex !important;
-    align-items: center !important;
-    gap: 0.65rem !important;
-    text-decoration: none !important;
+  .nav-logo .nav-logo-emblem {
+    width: clamp(44px, 14vw, 56px);
+    height: auto;
+    aspect-ratio: 1;
   }
 
-  .nav-logo-emblem {
-    width: 32px !important;
-    height: 42px !important;
-    flex-shrink: 0 !important;
+  .nav-logo-main {
+    font-size: clamp(16px, 4.8vw, 19px);
   }
 
   .header-wrapper .nav-links {

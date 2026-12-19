@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { ChevronDown, Globe2, MessageCircle } from "lucide-react";
-import { openingHours, whatsappUrlFor } from "./seo";
+import { openingHours, siteName, whatsappUrlFor } from "./seo";
 import { messagesFor, type SiteLocale } from "./home-localization";
 import { MobileActionBar } from "./components/mobile-action-bar";
 
@@ -225,22 +225,20 @@ export default function ClientPage({ children, locale = "tr", navigation }: {
                   }
                 }}
               >
-                <div className="nav-logo-emblem" aria-hidden="true">
+                <span className="nav-logo-emblem">
                   <Image
-                    src="/images/brand-icon-small.png"
-                    alt="Tarihi Van Kahvaltı Evi"
-                    width={38}
-                    height={48}
+                    src="/icons/icon-512.png"
+                    alt=""
+                    width={60}
+                    height={60}
                     loading="eager"
-                    className="brand-logo-image"
-                    style={{ width: "100%", height: "auto" }}
+                    unoptimized
                   />
-                </div>
-                <div className="nav-logo-text">
-                  <span className="nav-logo-provenance">1978 · BEYOĞLU</span>
-                  <Image className="nav-logo-main" src="/icons/tarihi-van.svg" width={134} height={20} alt="Tarihi Van" loading="eager" />
-                  <span className="nav-logo-sub">KAHVALTI EVİ</span>
-                </div>
+                </span>
+                <span className="nav-logo-text" lang="tr">
+                  <span className="nav-logo-main">{siteName}</span>
+                  <span className="nav-logo-provenance">1978 · Beyoğlu</span>
+                </span>
               </Link>
 
               <ul className="nav-links">
