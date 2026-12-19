@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CalendarCheck2, ChevronDown, ChevronRight, MapPin, MessageCircle, Phone, Search, X } from "lucide-react";
+import { CalendarCheck2, ChevronRight, MapPin, MessageCircle, Phone, X } from "lucide-react";
 import styles from "./menu.module.css";
 import type { MenuCategory, MenuItem } from "./menu-data";
 import { localizeMenuDate, type MenuLocale } from "./menu-localization";
@@ -178,10 +178,14 @@ export function getItemImage(item: MenuItem, fallback: string): string {
   return categoryFallbacks[item.category] || fallback;
 }
 
-// Accept both Turkish keyboards and unaccented searches such as "pisi".
-function searchKey(text: string) {
-  return text.toLocaleLowerCase("tr").replaceAll("ı", "i").normalize("NFD").replace(/\p{M}/gu, "");
-}
+const mobileChapters = [
+  { id: "serpme-kahvalti", tr: "Serpme Kahvaltı", en: "Breakfast" },
+  { id: "sahandan-sicaklar", tr: "Sıcaklar", en: "Hot dishes" },
+  { id: "icecekler", tr: "İçecekler", en: "Drinks" },
+  { id: "yoresel-tatlar", tr: "Yöresel", en: "Van specialties" },
+  { id: "peynirler-soguklar", tr: "Soğuklar", en: "Cold dishes" },
+  { id: "receller-ballar", tr: "Reçel ve Bal", en: "Jams & honey" },
+];
 
 interface MenuExperienceProps {
   initialItems: MenuItem[];
@@ -210,9 +214,7 @@ export function MenuExperience({
     return [...initialCategories].sort((a, b) => order(a.id) - order(b.id));
   }, [initialCategories]);
 
-  const [query, setQuery] = useState("");
-  const searchRef = useRef<HTMLInputElement>(null);
-  const listRef = useRef<HTMLDivElement>(null);
+  const rail = useRef<HTMLElement>(null);
   const availableCategories = useMemo(() => orderedCategories.filter((category) =>
     initialItems.some((item) => item.category === category.id)), [orderedCategories, initialItems]);
   // Shared boilerplate belongs in the details, not beside every drink price.
@@ -225,34 +227,39 @@ export function MenuExperience({
     }
     return repeated;
   }, [initialItems]);
-  const term = searchKey(query.trim());
-  const results = useMemo(() => {
-    if (!term) return initialItems;
-    const matchingCategories = new Set(availableCategories
-      .filter((category) => searchKey(category.label).includes(term))
-      .map((category) => category.id));
-    return initialItems.filter((item) => matchingCategories.has(item.category)
-      || searchKey(item.name).includes(term) || searchKey(item.id.replaceAll("-", " ")).includes(term));
-  }, [initialItems, availableCategories, term]);
-
-  function changeSearch(value: string) {
-    setQuery(value);
-    listRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
-  }
-
-  useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 993px)");
-    const reset = () => { if (desktop.matches) setQuery(""); };
-    desktop.addEventListener("change", reset);
-    return () => desktop.removeEventListener("change", reset);
-  }, []);
-
   // Active Chapter
   const [activeChapterId, setActiveChapterId] = useState<string>("serpme-kahvalti");
   const activeChapter = useMemo(() => {
     return (
       HAMOUR_CHAPTERS.find((ch) => ch.id === activeChapterId) || HAMOUR_CHAPTERS[0]
     );
+  }, [activeChapterId]);
+
+  useEffect(() => {
+    const sections = availableCategories.map(({ id }) => ({
+      element: document.getElementById(id),
+      chapter: HAMOUR_CHAPTERS.find((ch) => ch.sections.some((section) => section.categories.includes(id))),
+    }));
+    const update = () => {
+      const bar = rail.current;
+      if (!bar?.offsetHeight) return;
+      const edge = bar.getBoundingClientRect().bottom + 24;
+      const current = sections.find(({ element }) => element && element.getBoundingClientRect().bottom > edge);
+      if (current?.chapter) setActiveChapterId(current.chapter.id);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, [availableCategories]);
+
+  useEffect(() => {
+    const bar = rail.current;
+    const link = bar?.querySelector<HTMLElement>('[aria-current]');
+    if (!bar?.offsetWidth || !link) return;
+    const left = link.offsetLeft;
+    if (left < bar.scrollLeft || left + link.offsetWidth > bar.scrollLeft + bar.clientWidth) {
+      bar.scrollTo({ left: left - 16 });
+    }
   }, [activeChapterId]);
 
   // Chapter Items
@@ -280,7 +287,6 @@ export function MenuExperience({
       const targetCategory = initialCategories.find((category) => category.id === targetId);
       const categoryId = targetItem?.category ?? targetCategory?.id;
       if (!categoryId) return;
-      setQuery("");
       const targetChapter = HAMOUR_CHAPTERS.find((chapter) =>
         chapter.sections.some((section) => section.categories.includes(categoryId)),
       );
@@ -378,9 +384,6 @@ export function MenuExperience({
           <h1 className={styles.bannerTitle}>
             {isEn ? "Menu & Prices" : "Menü ve Fiyatlar"}
           </h1>
-          <p className={styles.bannerHours}>
-            {isEn ? "Open daily" : "Her gün"} {openingHours.opens}–{openingHours.closes}
-          </p>
         </div>
 
       </section>
@@ -480,47 +483,26 @@ export function MenuExperience({
           </ul>
           </nav>
 
-          <div className={styles.discovery}>
-            <label className={styles.categoryPicker}>
-              {isEn ? "Categories" : "Kategoriler"} <ChevronDown size={18} aria-hidden="true" />
-              <select value="" aria-label={isEn ? "Jump to category" : "Kategoriye git"}
-                onChange={(event) => {
-                  const id = event.target.value;
-                  setQuery("");
-                  trackEvent("menu_category_select", { locale, category_id: id, surface: "menu_categories" });
-                  if (window.location.hash === "#" + id) {
-                    requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: "instant" }));
-                  } else {
-                    window.location.hash = id;
-                  }
-                }}>
-                <option value="" disabled>{isEn ? "Categories" : "Kategoriler"}</option>
-                {availableCategories.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
-              </select>
-            </label>
-            <div className={styles.search} role="search">
-              <Search size={18} aria-hidden="true" />
-              <input type="search" ref={searchRef} value={query}
-                placeholder={isEn ? "Search menu" : "Menüde ara"}
-                aria-label={isEn ? "Search menu" : "Menüde ara"}
-                enterKeyHint="search"
-                onChange={(event) => changeSearch(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") event.currentTarget.blur();
-                  if (event.key === "Escape") changeSearch("");
-                }} />
-              {query && (
-                <button type="button" aria-label={isEn ? "Clear search" : "Aramayı temizle"}
-                  onClick={() => { changeSearch(""); searchRef.current?.focus({ preventScroll: true }); }}>
-                  <X size={18} />
-                </button>
-              )}
-            </div>
-          </div>
+          <nav ref={rail} className={styles.discovery} aria-label={isEn ? "Menu categories" : "Menü kategorileri"}>
+            {mobileChapters.map((entry) => {
+              const chapter = HAMOUR_CHAPTERS.find(({ id }) => id === entry.id)!;
+              const ids = chapter.sections.flatMap((section) => section.categories);
+              const first = availableCategories.find((category) => ids.includes(category.id));
+              if (!first) return null;
+              return (
+                <a key={entry.id} href={`#${first.id}`}
+                  aria-current={entry.id === activeChapterId ? "location" : undefined}
+                  onClick={() => trackEvent("menu_category_select", { locale, category_id: entry.id, surface: "menu_categories" })}>
+                  <Image src={entry.id === "icecekler" ? "/images/tea-service.webp" : chapter.heroImageFallback}
+                    width={64} height={64} alt="" />
+                  {entry[locale]}
+                </a>
+              );
+            })}
+          </nav>
 
           {/* MENU LIST ARTICLE (.menu-list-article) */}
           <div
-            ref={listRef}
             className={styles.menuListArticle}
             aria-label={isEn ? "Complete menu" : "Tam menü"}
           >
@@ -562,16 +544,8 @@ export function MenuExperience({
             {/* Right Scrollable Menu Article (.menu-article) */}
             <div className={styles.menuArticle}>
               <div className={styles.menuArticleScroll}>
-                <div role="status" className={styles.resultSummary}>
-                  {term && (isEn ? `${results.length} results` : `${results.length} sonuç`)}
-                  {term && !results.length && (
-                    <button type="button" onClick={() => changeSearch("")}>
-                      {isEn ? "Show full menu" : "Tüm menüyü göster"}
-                    </button>
-                  )}
-                </div>
                 {availableCategories.map((category, categoryIndex) => {
-                  const itemsInSection = results.filter((item) => item.category === category.id);
+                  const itemsInSection = initialItems.filter((item) => item.category === category.id);
 
                   if (itemsInSection.length === 0) return null;
                   const isDeferred = categoryIndex > 0;
