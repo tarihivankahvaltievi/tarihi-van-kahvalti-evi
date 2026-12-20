@@ -249,14 +249,21 @@ try {
   future.setUTCDate(future.getUTCDate() + 2);
   const bookingBody = { customerName: "Isolated source fixture", customerPhone: "05321234567", date: future.toISOString().slice(0, 10), time: "10:00", guests: 2, source: "staff", status: "confirmed", attendance: "arrived" };
   for (const staff of [false, true]) {
-    const response = await fetch(`${base}/api/reservations`, { method: "POST", headers: { "Content-Type": "application/json", ...(staff ? { Cookie: cookie } : {}) }, body: JSON.stringify(bookingBody) });
+    const response = await fetch(`${base}/api/reservations`, { method: "POST", headers: { "Content-Type": "application/json", ...(staff ? { Cookie: cookie } : {}) }, body: JSON.stringify({ ...bookingBody, manualEntry: staff, campaign: "TR", whatsappReceived: true, reference: "VKE-EN-1234567890" }) });
     assert.equal(response.status, 200);
     const { reservation } = await response.json();
+    assert.equal(reservation.campaign, staff ? "EN" : "TR");
+    assert.equal(reservation.whatsappReceived, staff);
+    assert.equal(reservation.reference, staff ? "VKE-EN-1234567890" : undefined);
+    assert.equal((await patchVisit(reservation.id, { whatsappReceived: "yes" })).status, 400);
+    assert.equal((await patchVisit(reservation.id, { whatsappReceived: true })).status, 200);
     assert.equal(reservation.source, staff ? "staff" : "website");
     assert.equal(reservation.status, staff ? "confirmed" : "pending");
     assert.ok(!reservation.attendance, "Caller forged a visit outcome");
     assert.equal((await patchVisit(reservation.id, { attendance: "arrived" })).status, 400, "Future visit accepted");
   }
+  const repeated = await fetch(`${base}/api/reservations`, { method: "POST", headers: { "Content-Type": "application/json", Cookie: cookie }, body: JSON.stringify({ ...bookingBody, manualEntry: true, reference: "vke-en-1234567890" }) });
+  assert.equal(repeated.status, 409);
   assert.equal(JSON.parse(await readFile(reservationFile, "utf8")).reservations.length, 3, "Reservation writes escaped the isolated fixture");
   console.log("Rezervasyon API: yönetici yetkisi, kaynak sahteciliği, gerçek ziyaret sonucu, gelecek tarih engeli ve iptal sonrası temizleme doğrulandı.");
   async function verifyAnswerEngineMenu(expected) {

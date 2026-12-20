@@ -29,6 +29,7 @@ export default function PrivacyPage() {
         <ul>
           <li>Rezervasyon formuna yazdığınız ad, telefon, tarih, saat, kişi sayısı, hizmet tercihi ve isteğe bağlı not.</li>
           <li>Form gönderildiğinde rezervasyon talebinizi yönetmek ve size yanıt vermek için rezervasyon kaydında işlenen bilgiler.</li>
+          <li>Rezervasyonların kaynağını ve ziyaret sonuçlarını ölçmek için kampanya kısa kodunu, varsa WhatsApp referansını ve işletmenin işaretlediği mesaj, teyit ve katılım durumlarını kaydederiz. Hazır WhatsApp metnindeki kodu göndermeden önce silebilirsiniz. Mesajlarınız site tarafından okunmaz.</li>
           <li>WhatsApp üzerinden sizin gönderdiğiniz tarih, saat, kişi sayısı, tercih ve isteğe bağlı not.</li>
           <li>Telefon veya e-posta yoluyla sizin paylaştığınız iletişim ve rezervasyon bilgileri.</li>
           <li>Sunucu güvenliği için hosting sağlayıcısının tutabileceği temel istek ve hata kayıtları.</li>

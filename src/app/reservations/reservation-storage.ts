@@ -18,6 +18,9 @@ export interface Reservation {
   status: ReservationStatus;
   // Legacy records stay unknown until staff verifies them; confirmation alone
   // is never evidence that a guest visited the restaurant.
+  campaign?: import("../booking-source").SourceCode;
+  whatsappReceived?: boolean;
+  reference?: string;
   source?: "website" | "staff";
   attendance?: "arrived" | "no_show" | null;
   createdAt: string; // ISO string
@@ -164,8 +167,11 @@ export async function addReservation(
   reservationInput: Omit<Reservation, "id" | "createdAt" | "updatedAt">
 ): Promise<Reservation> {
   const data = await getReservationData();
+  if (reservationInput.reference && data.reservations.some(r => r.reference === reservationInput.reference)) {
+    throw new Error("DUPLICATE_REFERENCE");
+  }
   const now = new Date().toISOString();
-  
+
   // Format unique friendly ID e.g. "van-20261015-842"
   const dateCompact = (reservationInput.date || "").replace(/-/g, "");
   const randomSuffix = crypto.randomBytes(12).toString("hex");

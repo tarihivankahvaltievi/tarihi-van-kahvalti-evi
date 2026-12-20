@@ -50,6 +50,7 @@ export default function CookiePolicyPage() {
       <section>
         <h2>Tarayıcı ayarları ve değişiklikler</h2>
         <p>
+          Kampanya kaynağını sayfa geçişlerinde korumak için sekme oturumunda vke-source adıyla kısa bir kaynak kodu ve bitiş zamanı tutulur. Kod 30 dakika sonra kullanılmaz. Bu alanda ad, telefon veya reklam tıklama kimliği saklanmaz.{" "}
           Tarayıcınızdan çerezleri görüntüleyebilir, silebilir veya engelleyebilirsiniz. Zorunlu yönetim çerezinin
           engellenmesi yalnız yönetim panelinin çalışmasını etkiler. Analitik çerezleri tarayıcı ayarlarınızdan
           engelleyebilir veya bu siteye ait çerezleri dilediğiniz zaman silebilirsiniz.

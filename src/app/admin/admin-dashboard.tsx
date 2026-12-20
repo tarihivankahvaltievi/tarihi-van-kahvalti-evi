@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useTransition, useMemo } from "react";
+import BookingReport from "./booking-report";
+import { sources, sourceCode } from "../booking-source";
 import Image from "next/image";
 import {
   Plus,
@@ -196,7 +198,7 @@ export function AdminDashboard({
     guests: 2,
     serviceType: "breakfast",
     note: "",
-    status: "confirmed",
+    status: "pending",
   });
 
   // Modals state
@@ -297,6 +299,17 @@ export function AdminDashboard({
     } catch { showMessage("error", "Ziyaret sonucu kaydedilemedi"); }
   };
 
+  const markWhatsapp = async (id: string, whatsappReceived: boolean) => {
+    try {
+      const response = await fetch(`/api/reservations/${id}`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ whatsappReceived }),
+      });
+      if (!response.ok) throw new Error();
+      const result = await response.json();
+      setReservations(prev => prev.map(r => r.id === id ? result.reservation : r));
+    } catch { showMessage("error", "WhatsApp durumu kaydedilemedi"); }
+  };
+
   // Delete reservation
   const handleDeleteReservation = async (id: string, name: string) => {
     if (!confirm(`"${name}" adına açılan rezervasyonu silmek istediğinize emin misiniz?`)) return;
@@ -327,7 +340,7 @@ export function AdminDashboard({
       const res = await fetch("/api/reservations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(reservationForm),
+        body: JSON.stringify({ ...reservationForm, manualEntry: true }),
       });
 
       if (res.ok) {
@@ -344,7 +357,7 @@ export function AdminDashboard({
             guests: 2,
             serviceType: "breakfast",
             note: "",
-            status: "confirmed",
+            status: "pending",
           });
         }
       } else {
@@ -419,7 +432,7 @@ export function AdminDashboard({
         const matchesPhone = (r.customerPhone || "").includes(search);
         const matchesNote = (r.note || "").toLowerCase().includes(search);
         const matchesId = (r.id || "").toLowerCase().includes(search);
-        return matchesName || matchesPhone || matchesNote || matchesId;
+        return (r.reference || "").toLowerCase().includes(search.trim()) || matchesName || matchesPhone || matchesNote || matchesId;
       }
 
       return true;
@@ -1016,7 +1029,7 @@ export function AdminDashboard({
               </div>
             </div>
 
-            {/* Filters, Search & Action Bar */}
+            <BookingReport records={reservations} />
             <p className="text-sm text-gray-700 leading-relaxed">
               Web sitesi talepleri: <strong>{reservations.filter((r) => r.source === "website").length}</strong>
               {" · "}Onaylanan kayıtlar: <strong>{reservations.filter((r) => r.status === "confirmed").length}</strong>
@@ -1062,7 +1075,7 @@ export function AdminDashboard({
                     type="text"
                     value={reservationSearch}
                     onChange={(e) => setReservationSearch(e.target.value)}
-                    placeholder="İsim, tel veya not ara..."
+                    placeholder="Kod, isim, tel veya not ara..."
                     className="w-full pl-9 pr-3 py-2 border rounded-lg text-xs bg-white focus:outline-none focus:border-red-800"
                   />
                 </div>
@@ -1218,6 +1231,12 @@ export function AdminDashboard({
                           <p className="text-xs text-gray-700 mt-3">
                             Kayıt kaynağı: {res.source === "website" ? "Web sitesi" : res.source === "staff" ? "İşletme girişi" : "Bilinmiyor (eski kayıt)"}
                           </p>
+                          <p className="text-sm mt-2 break-all">{sources[sourceCode(res.campaign)]} · {res.reference || res.id}</p>
+                          <label className="flex items-center gap-2 py-2 text-sm">
+                            <input type="checkbox" checked={!!res.whatsappReceived}
+                              onChange={e => markWhatsapp(res.id, e.target.checked)} />
+                            WhatsApp mesajı alındı
+                          </label>
                           {res.status === "confirmed" && res.date <= todayStr && (
                             <label className="flex flex-wrap items-center gap-2 text-sm text-gray-800 mt-3">
                               Ziyaret sonucu
@@ -2140,14 +2159,14 @@ export function AdminDashboard({
       {/* MANUAL RESERVATION ADD DIALOG */}
       {isAddingReservation && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl p-6 md:p-8 relative">
+          <div className="bg-white rounded-2xl w-full max-w-lg max-h-[90dvh] overflow-y-auto shadow-2xl p-6 md:p-8 relative">
             <div className="flex justify-between items-center mb-6">
               <div>
                 <h2 className="text-xl font-bold font-serif text-[#211d1b]">
                   Yeni Rezervasyon Ekle
                 </h2>
                 <p className="text-xs text-gray-500 mt-0.5">
-                  Telefonla veya dükkanda alınan rezervasyonu girin; doğrudan iPhone takviminize işlensin.
+                  Telefon, WhatsApp veya yüz yüze alınan masa talebini girin.
                 </p>
               </div>
               <button
@@ -2254,6 +2273,23 @@ export function AdminDashboard({
                 </div>
               </div>
 
+              <fieldset className="space-y-2 text-sm">
+                <legend className="font-semibold">Teyit ve WhatsApp</legend>
+                <label className="block">Masa durumu
+                  <select className="ml-2 border rounded-lg p-2" value={reservationForm.status}
+                    onChange={e => setReservationForm(prev => ({ ...prev, status: e.target.value as ReservationStatus }))}>
+                    <option value="pending">Teyit bekliyor</option>
+                    <option value="confirmed">Onaylandı</option>
+                  </select>
+                </label>
+                <p>van- ile başlayan talebi önce listede arayın. VKE kodunu yalnız mesaj geldiyse girin.</p>
+                <input aria-label="WhatsApp referansı" placeholder="VKE-TR-0123456789" maxLength={20}
+                  className="w-full px-3 py-2 border rounded-lg" value={reservationForm.reference || ""}
+                  onChange={e => setReservationForm(prev => ({ ...prev, reference: e.target.value.trim().toUpperCase() }))} />
+                <label><input type="checkbox" disabled={!!reservationForm.reference}
+                  checked={!!reservationForm.reference || !!reservationForm.whatsappReceived}
+                  onChange={e => setReservationForm(prev => ({ ...prev, whatsappReceived: e.target.checked }))} /> WhatsApp mesajı alındı</label>
+              </fieldset>
               <div>
                 <label className="block text-xs font-semibold text-gray-600 mb-1">Not / Özel İstek</label>
                 <textarea
@@ -2280,7 +2316,7 @@ export function AdminDashboard({
                 style={{ backgroundColor: "var(--red)" }}
               >
                 <Check className="h-4 w-4" />
-                <span>Kaydet & Takvime Ekle</span>
+                <span>Talebi kaydet</span>
               </button>
             </div>
           </div>

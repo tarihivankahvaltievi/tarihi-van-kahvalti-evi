@@ -43,7 +43,7 @@ assert.equal(policy.measurementPageLocation(`${policy.analyticsOrigin}/?utm_sour
 assert.equal(policy.measurementPageLocation(`${policy.analyticsOrigin}/admin?utm_source=google&utm_medium=organic&utm_campaign=gbp`), null);
 assert.equal(policy.safeReferrer(context.document.referrer), 'https://example.com');
 assert.equal(policy.safeReferrer('https://www.tarihivankahvaltievi.com/rezervasyon/takvim/SECRET'), policy.analyticsOrigin);
-const analytics = loadModule('src/app/analytics.ts', context, { react: { useEffect() {} }, './analytics-policy': policy });
+const analytics = loadModule('src/app/analytics.ts', context, { react: { useEffect() {} }, './booking-source': loadModule('src/app/booking-source.ts', context), './analytics-policy': policy });
 const events = () => Array.from(window.dataLayer ?? [], (args) => Array.from(args));
 const reservationId = 'van-20261201-04fb871a8100155358f4ac9e';
 assert.equal(policy.isBookingId('a5a33b8e-7124-4d46-af28-85e326660d94'), true);
@@ -130,7 +130,7 @@ let clickHandler;
 const clickDocument = { documentElement: { lang: 'tr' },
   addEventListener(name, fn) { if (name === 'click') clickHandler = fn; }, removeEventListener() {} };
 const navigationAnalytics = loadModule('src/app/analytics.ts', { ...context, document: clickDocument }, {
-  react: { useEffect(fn) { fn(); } }, './analytics-policy': policy,
+  react: { useEffect(fn) { fn(); } }, './booking-source': loadModule('src/app/booking-source.ts', context), './analytics-policy': policy,
 });
 navigationAnalytics.AnalyticsAutoTracker();
 function clickLink(href, dataset = {}) {
@@ -198,9 +198,34 @@ for (const settings of [
   const disabledWindow = { location: { href: `${policy.analyticsOrigin}/rezervasyon` } };
   const disabledContext = { ...context, window: disabledWindow, process: { env: settings } };
   const disabledPolicy = loadModule('src/app/analytics-policy.ts', disabledContext);
-  const disabledAnalytics = loadModule('src/app/analytics.ts', disabledContext, { react: { useEffect() {} }, './analytics-policy': disabledPolicy });
+  const disabledAnalytics = loadModule('src/app/analytics.ts', disabledContext, { react: { useEffect() {} }, './booking-source': loadModule('src/app/booking-source.ts', context), './analytics-policy': disabledPolicy });
   disabledAnalytics.trackEvent('contact_click', { contact_method: 'phone' });
   await disabledAnalytics.trackBookingLead({ reservation_id: reservationId });
   assert.equal(disabledWindow.dataLayer, undefined);
 }
 console.log('Analytics checks passed: approved UTM attribution, fresh-session config, public/private routes, SPA deduplication, menu-to-booking funnel, PII scrubbing and separate booking/contact conversions.');
+
+const storage = new Map();
+const client = { location: new URL(policy.analyticsOrigin + '/en?vke=24193264255&gclid=private_click_id'),
+  sessionStorage: { getItem: k => storage.get(k), setItem: (k,v) => storage.set(k,v) } };
+const doc = { referrer: '' };
+const src = loadModule('src/app/booking-source.ts', { window: client, document: doc, URL, crypto: webcrypto });
+src.captureSource();
+assert.equal(src.bookingSource(), 'EN');
+assert.ok(!storage.get('vke-source').includes('private_click_id'));
+doc.referrer = client.location.href;
+client.location = new URL(policy.analyticsOrigin + '/en/menu');
+src.captureSource();
+assert.equal(src.bookingSource(), 'EN');
+const tagged = new URL(src.tagWhatsApp(new URL('https://wa.me/905415252868?text=Hello'), src.bookingSource()));
+const ref = tagged.searchParams.get('text').split('Ref: ')[1];
+assert.equal(src.parseReference(ref).campaign, 'EN');
+assert.equal(src.tagWhatsApp(tagged, 'EN'), undefined);
+assert.equal(src.parseReference('VKE-AD-private'), undefined);
+assert.equal(src.landingCode(new URL(policy.analyticsOrigin+'/?vke=24193310842')), 'TR');
+assert.equal(src.landingCode(new URL(policy.analyticsOrigin+'/?vke=24615373130')), 'MK');
+assert.equal(src.landingCode(new URL(policy.analyticsOrigin+'/?gclid=generic_click')), 'AD');
+doc.referrer = 'https://example.com/';
+src.captureSource();
+assert.equal(src.bookingSource(), 'WEB');
+console.log('Campaign attribution, same-site navigation, WhatsApp codes and new sources passed.');

@@ -1,5 +1,6 @@
 "use client";
 
+import { bookingSource } from "../booking-source";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -185,6 +186,7 @@ export function ReservationView({
     try {
       const fullNote = note ? `${seatingLabel} | ${note}` : seatingLabel;
 
+      const campaign = bookingSource();
       const res = await fetch("/api/reservations", {
         method: "POST",
         signal: AbortSignal.timeout(12_000),
@@ -197,6 +199,7 @@ export function ReservationView({
           guests,
           serviceType,
           note: fullNote,
+          campaign,
           honeypot,
           locale: isEnglish ? "en" : "tr",
         }),
@@ -254,10 +257,11 @@ export function ReservationView({
         : `\n\n📅 iPhone / Takvime Ekle:\n${calendarTargetUrl}`
       : "";
 
+    const originCode = bookingSource();
     const message = isEnglish
       ? `Hello, I'd like to book a table at Tarihi Van Kahvaltı Evi:
 
-📋 Request Reference: #${bookingCode}
+📋 Request Reference: #${bookingCode} [${originCode}]
 👤 Name: ${customerName}
 📞 Phone: ${customerPhone}
 📅 Date: ${formattedDate}
@@ -270,7 +274,7 @@ export function ReservationView({
 Could you please confirm table availability? Thank you.`
       : `Merhaba, Tarihi Van Kahvaltı Evi için masa rezervasyonu talebi:
 
-📋 Talep Referansı: #${bookingCode}
+📋 Talep Referansı: #${bookingCode} [${originCode}]
 👤 Ad Soyad: ${customerName}
 📞 Telefon: ${customerPhone}
 📅 Tarih: ${formattedDate}

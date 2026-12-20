@@ -1,4 +1,5 @@
 import { readJsonObject, RequestError } from "@/app/api/request-security";
+import { parseReference, sourceCode } from "@/app/booking-source";
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/app/admin/auth-helper";
 import {
@@ -83,7 +84,12 @@ export async function POST(request: Request) {
     const guestCount = Math.max(1, Math.min(40, Math.trunc(Number(guests) || 2)));
     const validServiceType: ServiceType =
       serviceType === "cafe" ? "cafe" : "breakfast";
-    const createdByStaff = await isAdminAuthenticated();
+    const createdByStaff = body.manualEntry === true && await isAdminAuthenticated();
+    if (body.manualEntry && !createdByStaff) return NextResponse.json({ error: "Oturum açın" }, { status: 401 });
+    const reference = createdByStaff ? parseReference(body.reference) : undefined;
+    if (createdByStaff && body.reference && !reference) {
+      return NextResponse.json({ error: "VKE kodunu kontrol edin. van- ile başlayan talepleri önce listede arayın." }, { status: 400 });
+    }
 
     const newReservation = await addReservation({
       customerName: normalizedName,
@@ -95,6 +101,9 @@ export async function POST(request: Request) {
       serviceType: validServiceType,
       note: note ? String(note).trim().slice(0, 300) : undefined,
       status: createdByStaff && body.status === "confirmed" ? "confirmed" : "pending",
+      campaign: reference?.campaign ?? sourceCode(body.campaign),
+      reference: reference?.reference,
+      whatsappReceived: createdByStaff && (Boolean(reference) || body.whatsappReceived === true),
       source: createdByStaff ? "staff" : "website",
     });
 
@@ -144,6 +153,9 @@ export async function POST(request: Request) {
       googleCalendarUrl,
     });
   } catch (error) {
+    if (error instanceof Error && error.message === "DUPLICATE_REFERENCE") {
+      return NextResponse.json({ error: "Bu kod zaten kayıtlı. Mevcut kaydı arayın." }, { status: 409 });
+    }
     if (error instanceof RequestError) return NextResponse.json({ error: error.message }, { status: error.status });
     console.error("Reservation POST API error:", error);
     return NextResponse.json(

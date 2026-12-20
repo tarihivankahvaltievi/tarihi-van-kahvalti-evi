@@ -1,5 +1,6 @@
 "use client";
 
+import { captureSource, bookingSource, tagWhatsApp } from "./booking-source";
 import { useEffect } from "react";
 import { analyticsId, measurementPageLocation, safeInteractionParameters, bookingTransactionId, isBookingId, type AnalyticsParameters } from "./analytics-policy";
 
@@ -15,7 +16,7 @@ declare global {
 const googleAdsConversionId = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID ?? "AW-17869229892";
 const bookingConversionLabel =
   process.env.NEXT_PUBLIC_GOOGLE_ADS_BOOKING_CONVERSION_LABEL ?? "1soqCKS9uu0cEMSe28hC";
-// Each contact action has its own secondary Google Ads conversion. Never reuse
+// Each contact action has its own Google Ads conversion. Never reuse
 // the booking label, even if a deployment environment is misconfigured.
 const phoneConversionLabel =
   process.env.NEXT_PUBLIC_GOOGLE_ADS_PHONE_CONVERSION_LABEL ?? "ijbVCO2b3oYdEMSe28hC";
@@ -106,7 +107,7 @@ export function trackEvent(name: string, parameters: AnalyticsParameters = {}) {
   } else if (name === "booking_whatsapp_handoff" && whatsappConversionLabel !== bookingConversionLabel) {
     // The reservation flow opens WhatsApp programmatically after its button
     // click, so the anchor-based contact tracker cannot see this handoff.
-    // Count it under the separate secondary WhatsApp action, never as another
+    // Count it under the separate WhatsApp action, never as another
     // reservation lead; the booking conversion is sent only for a saved request.
     sendEvent("conversion", {
       send_to: `${googleAdsConversionId}/${whatsappConversionLabel}`,
@@ -154,6 +155,7 @@ export async function trackBookingLead(parameters: AnalyticsParameters = {}) {
  */
 export function AnalyticsAutoTracker() {
   useEffect(() => {
+    captureSource();
     const handleClick = (event: MouseEvent) => {
       const target = (event.target as HTMLElement | null)?.closest("a");
       if (!target) return;
@@ -187,6 +189,13 @@ export function AnalyticsAutoTracker() {
       } else if (destination && /^https?:$/.test(destination.protocol) &&
         ["wa.me", "api.whatsapp.com", "web.whatsapp.com", "www.whatsapp.com", "whatsapp.com"].includes(destination.hostname)) {
         if (target.dataset.analyticsSkipWhatsappConversion === "true") return;
+        try {
+          const tagged = tagWhatsApp(destination, bookingSource());
+          if (tagged) {
+            target.href = tagged;
+            setTimeout(() => { if (target.href === tagged) target.setAttribute("href", href); }, 500);
+          }
+        } catch { /* Keep the original link available in older browsers. */ }
         trackEvent("contact_click", { locale, contact_method: "whatsapp", surface: surface || "whatsapp_link" });
       }
     };
