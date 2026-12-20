@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { sourceCode, sources } from "../booking-source";
 import type { Reservation } from "../reservations/reservation-storage";
 
@@ -9,13 +9,31 @@ export default function BookingReport({ records }: { records: Reservation[] }) {
   const [to, setTo] = useState("");
   const [wa, setWa] = useState(false);
   const [message, setMessage] = useState("");
+  const pending = useRef<{ code: string; expires: number } | null>(null);
+  const [manual, setManual] = useState(false);
   async function copyKey(kind: "meta" | "ads") {
+    pending.current = null;
+    setManual(false);
     try {
       const response = await fetch("/api/admin/integration-key", { method: "POST", headers: { "X-Integration": kind } });
       if (!response.ok) throw new Error();
       const code = await response.text();
       if (!/^[a-f0-9]{64}$/.test(code)) throw new Error();
-      await navigator.clipboard.writeText(code);
+      try {
+        await navigator.clipboard.writeText(code);
+      } catch {
+        const item = { code, expires: Date.now() + 30000 };
+        pending.current = item;
+        setManual(true);
+        setMessage("30 saniye içinde aşağıdaki alanı seçip ⌘C veya Ctrl+C ile kopyalayın.");
+        setTimeout(() => {
+          if (pending.current !== item) return;
+          pending.current = null;
+          setManual(false);
+          setMessage("Kopyalama süresi doldu.");
+        }, 30000);
+        return;
+      }
       setMessage("Panoya kopyalandı. Yalnız ilgili sağlayıcının kurulum ekranına yapıştırın.");
     } catch { setMessage("Kopyalanamadı. Oturumunuzu, bağlantı ayarlarını ve pano iznini kontrol edin."); }
   }
@@ -52,6 +70,17 @@ export default function BookingReport({ records }: { records: Reservation[] }) {
       <p className="break-all">Meta · https://www.tarihivankahvaltievi.com/api/integrations/whatsapp</p>
       <button type="button" className="underline py-2" onClick={() => copyKey("meta")}>Doğrulama kodunu kopyala</button>
       <p role="status">{message}</p>
+      {manual && <input readOnly aria-label="Tek seferlik kopyalama alanı" value="Kopyalamak için seçin"
+        className="border rounded p-2 w-full" onClick={e => e.currentTarget.select()}
+        onCopy={e => {
+          e.preventDefault();
+          const item = pending.current;
+          if (!item || Date.now() >= item.expires) return;
+          e.clipboardData.setData("text/plain", item.code);
+          pending.current = null;
+          setManual(false);
+          setMessage("Panoya kopyalandı. Yalnız ilgili sağlayıcının kurulum ekranına yapıştırın.");
+        }} />}
     </details>
   </details>;
 }
