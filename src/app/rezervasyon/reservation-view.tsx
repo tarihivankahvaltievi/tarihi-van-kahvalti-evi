@@ -114,6 +114,7 @@ export function ReservationView({
   const [note, setNote] = useState(() =>
     initialItem ? `${isEnglish ? "Item" : "Seçim"}: ${initialItem}` : "",
   );
+  const [visitConsent, setVisitConsent] = useState(false);
   const [honeypot, setHoneypot] = useState("");
   const [formError, setFormError] = useState("");
   const [clockNow, setClockNow] = useState<Date | null>(null);
@@ -200,6 +201,7 @@ export function ReservationView({
           serviceType,
           note: fullNote,
           campaign,
+          ...(visitConsent ? { visitConsent, adClick: consentedClick() } : {}),
           honeypot,
           locale: isEnglish ? "en" : "tr",
         }),
@@ -724,6 +726,16 @@ Müsaitlik durumunu teyit edebilir misiniz? Teşekkürler.`;
                 />
               </div>
 
+              {process.env.NEXT_PUBLIC_VISIT_OPT_IN === "1" && (
+                <label style={{ display: "flex", alignItems: "flex-start", gap: 10, fontSize: 14, lineHeight: 1.5 }}>
+                  <input type="checkbox" checked={visitConsent} onChange={e => setVisitConsent(e.target.checked)} />
+                  <span>{isEnglish
+                    ? "Optional. I agree to share my Google ad click ID, a pseudonymous reference and my recorded visit time with Google Ads to measure visits. No name or phone number is included. I can withdraw through the restaurant."
+                    : "İsteğe bağlı. Reklam ölçümü için Google reklam tıklama kimliğimin, takma bir referansın ve kaydedilen ziyaret saatimin Google Ads ile paylaşılmasına izin veriyorum. Adım ve telefonum aktarılmaz. İznimi işletmeye ulaşarak geri çekebilirim."}
+                    {" "}<a href="/gizlilik" target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline" }}>{isEnglish ? "Privacy (TR)" : "Gizlilik"}</a>
+                  </span>
+                </label>
+              )}
               {/* Row 5: Action Button & Micro-Assurance */}
               <div className={styles.submitBlock}>
                 <button
@@ -864,4 +876,16 @@ Müsaitlik durumunu teyit edebilir misiniz? Teşekkürler.`;
       <OrderingGuide questions={orderingQuestions} locale={locale} />
     </div>
   );
+}
+
+// Do not read the existing ad click cookie until the visitor opts in.
+function consentedClick() {
+  try {
+    const direct = new URL(window.location.href).searchParams.get("gclid");
+    if (direct) return direct;
+    const match = document.cookie.match(/(?:^|;\s*)_gcl_aw=GCL\.(\d{10})\.([A-Za-z0-9_-]{8,512})(?:;|$)/);
+    if (!match || !["TR","MK","EN","AD","KF"].includes(bookingSource())) return;
+    const age = Date.now() - Number(match[1]) * 1000;
+    if (age >= 0 && age <= 1800000) return match[2];
+  } catch { /* Missing attribution must never interrupt a reservation. */ }
 }

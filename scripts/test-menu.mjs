@@ -3,7 +3,7 @@ import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
-import { randomBytes } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 import { createServer } from "node:net";
 
 // Starts its own loopback-only production server with isolated menu storage.
@@ -22,8 +22,13 @@ await new Promise((resolve) => portProbe.close(resolve));
 const base = `http://127.0.0.1:${port}`;
 const password = randomBytes(24).toString("hex");
 const sessionSecret = randomBytes(24).toString("hex");
+const integrationSecret = randomBytes(32).toString("hex");
+process.env.VISIT_INTEGRATION_SECRET = integrationSecret;
+const { feedPassword, consentRecord, verifyToken } = await import("../src/app/integrations/visits.ts");
+pastReservation.offline = consentRecord("sample_test_click", true, new Date(Date.now()-10000));
+await writeFile(reservationFile, JSON.stringify({ reservations: [pastReservation], lastUpdated: pastReservation.updatedAt }));
 const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", String(port)], {
-  env: { ...process.env, SUPABASE_URL: "", SUPABASE_SERVICE_ROLE_KEY: "", MENU_DATA_FILE: menuFile, RESERVATION_DATA_FILE: reservationFile, INDEXNOW_DRY_RUN: "1", UPLOAD_DIRECTORY: path.join(testDirectory, "uploads"), ADMIN_PASSWORD: password, ADMIN_SESSION_SECRET: sessionSecret },
+  env: { ...process.env, META_APP_SECRET: integrationSecret, WHATSAPP_PHONE_NUMBER_ID: "111", SUPABASE_URL: "", SUPABASE_SERVICE_ROLE_KEY: "", MENU_DATA_FILE: menuFile, RESERVATION_DATA_FILE: reservationFile, INDEXNOW_DRY_RUN: "1", UPLOAD_DIRECTORY: path.join(testDirectory, "uploads"), ADMIN_PASSWORD: password, ADMIN_SESSION_SECRET: sessionSecret },
   stdio: ["ignore", "pipe", "pipe"],
 });
 let serverLog = "";
@@ -236,10 +241,25 @@ try {
     assert.equal((await patchVisit(pastReservation.id, body)).status, 400, "Visit API accepted invalid fields");
   }
   assert.equal((await patchVisit("isolated-missing", { attendance: null })).status, 404);
+  const getKey = (headers) => fetch(base + "/api/admin/integration-key", {method:"POST", headers:{"X-Integration":"ads", ...headers}});
+  assert.equal((await getKey({"Sec-Fetch-Site":"same-origin"})).status,403);
+  assert.equal((await getKey({Cookie:cookie})).status,403);
+  const feed = base + "/api/integrations/visits.csv";
+  const hook = base + "/api/integrations/whatsapp";
+  const download = async () => {
+    const res = await fetch(feed, { headers: { Authorization: "Basic " + Buffer.from("vke-ads:" + feedPassword()).toString("base64") } });
+    assert.equal(res.status, 200);
+    return res.text();
+  };
+  assert.equal((await fetch(feed)).status, 401);
+  assert.equal((await fetch(hook)).status, 403);
+  assert.equal(await (await fetch(hook + "?hub.mode=subscribe&hub.verify_token=" + verifyToken() + "&hub.challenge=42")).text(), "42");
+  assert.ok(!(await download()).includes("sample_test_click"));
   for (const attendance of ["arrived", "no_show", null]) {
     const response = await patchVisit(pastReservation.id, { attendance });
     assert.equal(response.status, 200);
     assert.equal((await response.json()).reservation.attendance, attendance);
+    assert.equal((await download()).includes("sample_test_click"), attendance === "arrived");
   }
   await patchVisit(pastReservation.id, { attendance: "arrived" });
   const cancelled = await patchVisit(pastReservation.id, { status: "cancelled" });
@@ -254,6 +274,18 @@ try {
     const { reservation } = await response.json();
     assert.equal(reservation.campaign, staff ? "EN" : "TR");
     assert.equal(reservation.whatsappReceived, staff);
+    if (!staff) {
+      const body = JSON.stringify({object:"whatsapp_business_account", entry:[{changes:[{field:"messages", value:{metadata:{phone_number_id:"111"},messages:[{type:"text",from:"100000",text:{body:"Request Reference: #"+reservation.id}}]}}]}]});
+      const deliver = signature => fetch(hook, { method: "POST", headers: {"X-Hub-Signature-256":signature}, body });
+      assert.equal((await deliver("wrong")).status,403);
+      for (let attempt=0; attempt<2; attempt++) {
+        assert.equal((await deliver("sha256="+createHmac("sha256",integrationSecret).update(body).digest("hex"))).status,200);
+      }
+      const saved = (await (await fetch(base+"/api/reservations/"+reservation.id,{headers:{Cookie:cookie}})).json()).reservation;
+      assert.ok(saved.whatsappReceived);
+      assert.equal(saved.status,"pending");
+      assert.ok(!saved.attendance);
+    }
     assert.equal(reservation.reference, staff ? "VKE-EN-1234567890" : undefined);
     assert.equal((await patchVisit(reservation.id, { whatsappReceived: "yes" })).status, 400);
     assert.equal((await patchVisit(reservation.id, { whatsappReceived: true })).status, 200);

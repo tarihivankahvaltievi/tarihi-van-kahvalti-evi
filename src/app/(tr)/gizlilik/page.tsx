@@ -29,10 +29,11 @@ export default function PrivacyPage() {
         <ul>
           <li>Rezervasyon formuna yazdığınız ad, telefon, tarih, saat, kişi sayısı, hizmet tercihi ve isteğe bağlı not.</li>
           <li>Form gönderildiğinde rezervasyon talebinizi yönetmek ve size yanıt vermek için rezervasyon kaydında işlenen bilgiler.</li>
-          <li>Rezervasyonların kaynağını ve ziyaret sonuçlarını ölçmek için kampanya kısa kodunu, varsa WhatsApp referansını ve işletmenin işaretlediği mesaj, teyit ve katılım durumlarını kaydederiz. Hazır WhatsApp metnindeki kodu göndermeden önce silebilirsiniz. Mesajlarınız site tarafından okunmaz.</li>
+          <li>Rezervasyonların kaynağını ve ziyaret sonuçlarını ölçmek için kampanya kısa kodunu, varsa WhatsApp referansını ve işletmenin işaretlediği mesaj, teyit ve katılım durumlarını kaydederiz. Hazır WhatsApp metnindeki kodu göndermeden önce silebilirsiniz. WhatsApp Business Platform bağlantısı etkinse sistem gelen mesajda kayıt referansını arar ve eşleşen talebi mesaj alındı olarak işaretler. Mesaj metni siteye kaydedilmez.</li>
           <li>WhatsApp üzerinden sizin gönderdiğiniz tarih, saat, kişi sayısı, tercih ve isteğe bağlı not.</li>
           <li>Telefon veya e-posta yoluyla sizin paylaştığınız iletişim ve rezervasyon bilgileri.</li>
           <li>Sunucu güvenliği için hosting sağlayıcısının tutabileceği temel istek ve hata kayıtları.</li>
+          <li>İsteğe bağlı ziyaret ölçümüne izin verirseniz reklam tıklama kimliğinizi şifreli olarak rezervasyonla ilişkilendiririz. İşletmenin katılımı doğrulaması halinde tıklama kimliği, takma bir işlem kodu ve kayıt zamanı Google Ads ile paylaşılabilir. Bu aktarımda ad ve telefon bulunmaz. Eşleştirme en fazla 30 gün kullanılabilir, süre sonunda ilk kayıt güncellemesinde temizlenir. İzin vermeden rezervasyon yapabilir ve işletmeye başvurarak sonraki aktarımları durdurabilirsiniz.</li>
           <li>Google Analytics tarafından üretilen sayfa görüntüleme ve etkileşim ölçümleri.</li>
         </ul>
         <p>

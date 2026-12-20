@@ -1,4 +1,5 @@
 import { readJsonObject, RequestError } from "@/app/api/request-security";
+import { consentRecord } from "@/app/integrations/visits";
 import { parseReference, sourceCode } from "@/app/booking-source";
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/app/admin/auth-helper";
@@ -101,6 +102,8 @@ export async function POST(request: Request) {
       serviceType: validServiceType,
       note: note ? String(note).trim().slice(0, 300) : undefined,
       status: createdByStaff && body.status === "confirmed" ? "confirmed" : "pending",
+      offline: !createdByStaff && process.env.NEXT_PUBLIC_VISIT_OPT_IN === "1"
+        ? consentRecord(body.adClick, body.visitConsent) : undefined,
       campaign: reference?.campaign ?? sourceCode(body.campaign),
       reference: reference?.reference,
       whatsappReceived: createdByStaff && (Boolean(reference) || body.whatsappReceived === true),
@@ -147,7 +150,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      reservation: newReservation,
+      reservation: { ...newReservation, offline: undefined },
       icsUrl,
       calendarPageUrl,
       googleCalendarUrl,

@@ -20,6 +20,8 @@ export interface Reservation {
   // is never evidence that a guest visited the restaurant.
   campaign?: import("../booking-source").SourceCode;
   whatsappReceived?: boolean;
+  arrivedAt?: string;
+  offline?: { consentAt: string; sealed: string; version: number };
   reference?: string;
   source?: "website" | "staff";
   attendance?: "arrived" | "no_show" | null;
@@ -109,7 +111,7 @@ async function saveToSupabase(data: ReservationData): Promise<boolean> {
       body: JSON.stringify({ id: 2, data }),
     });
     if (!res.ok) {
-      console.error("Supabase reservation upsert failed", res.status, await res.text());
+      console.error("Supabase reservation upsert failed", res.status);
       return false;
     }
     return true;
@@ -140,6 +142,10 @@ export async function getReservationData(): Promise<ReservationData> {
 }
 
 export async function saveReservationData(data: ReservationData): Promise<boolean> {
+  const cutoff = Date.now() - 30 * 86400000;
+  for (const r of data.reservations) {
+    if (r.offline && (r.status === "cancelled" || Date.parse(r.offline.consentAt) <= cutoff)) delete r.offline;
+  }
   data.lastUpdated = new Date().toISOString();
 
   if (isSupabaseConfigured()) {
@@ -203,6 +209,8 @@ export async function updateReservation(
   const updatedReservation: Reservation = {
     ...data.reservations[index],
     ...updates,
+    ...(updates.attendance === "arrived" && !data.reservations[index].arrivedAt
+      ? { arrivedAt: new Date().toISOString() } : {}),
     updatedAt: new Date().toISOString(),
     ...(updates.status && updates.status !== "confirmed" ? { attendance: null } : {}),
   };
@@ -224,4 +232,30 @@ export async function deleteReservation(id: string): Promise<boolean> {
 export async function getReservationById(id: string): Promise<Reservation | null> {
   const data = await getReservationData();
   return data.reservations.find((r) => r.id === id) || null;
+}
+
+// Only merge exact saved request IDs. Never create a table from free-form chat.
+// A conflicting write causes a retry from Meta rather than replacing newer data.
+export async function markInbound(refs: Set<string>) {
+  const remote = isSupabaseConfigured();
+  const data = remote ? await fetchFromSupabase() : await getReservationData();
+  if (!data) return false;
+  const matches = data.reservations.filter(r => !r.whatsappReceived && r.source === "website" && refs.has(r.id));
+  if (!matches.length) return true;
+  const previous = data.lastUpdated;
+  const now = new Date().toISOString();
+  for (const r of matches) {
+    r.whatsappReceived = true;
+    r.updatedAt = now;
+  }
+  if (!remote) return saveReservationData(data);
+  if (!previous) return false;
+  data.lastUpdated = now;
+  const role = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+  const response = await fetch(process.env.SUPABASE_URL + "/rest/v1/menu_state?id=eq.2&data->>lastUpdated=eq." + encodeURIComponent(previous) + "&select=id", {
+    method: "PATCH", headers: { apikey: role, Authorization: "Bearer " + role,
+      "Content-Type": "application/json", Prefer: "return=representation" },
+    body: JSON.stringify({ data }),
+  });
+  return response.ok && (await response.json()).length === 1;
 }

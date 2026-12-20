@@ -8,6 +8,17 @@ export default function BookingReport({ records }: { records: Reservation[] }) {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [wa, setWa] = useState(false);
+  const [message, setMessage] = useState("");
+  async function copyKey(kind: "meta" | "ads") {
+    try {
+      const response = await fetch("/api/admin/integration-key", { method: "POST", headers: { "X-Integration": kind } });
+      if (!response.ok) throw new Error();
+      const code = await response.text();
+      if (!/^[a-f0-9]{64}$/.test(code)) throw new Error();
+      await navigator.clipboard.writeText(code);
+      setMessage("Panoya kopyalandı. Yalnız ilgili sağlayıcının kurulum ekranına yapıştırın.");
+    } catch { setMessage("Kopyalanamadı. Oturumunuzu, bağlantı ayarlarını ve pano iznini kontrol edin."); }
+  }
   const rows = records.filter(r => (!from || r.date >= from) && (!to || r.date <= to) && (!wa || r.whatsappReceived));
   return <details className="rounded-lg border border-gray-200 p-4 text-sm text-gray-800">
     <summary className="cursor-pointer font-semibold">Kampanya ve WhatsApp sonuçları</summary>
@@ -33,5 +44,14 @@ export default function BookingReport({ records }: { records: Reservation[] }) {
       </table>
     </div>}
     <p className="mt-2">Her kayıt bir masa talebidir. Aynı masa birden fazla sütunda yer alabilir. WhatsApp sütunu işletmenin aldığı ve işaretlediği mesajları gösterir. Kaynak, bağlantı veya mesajdaki koda dayanır. Tarihler boşsa tüm kayıtlar dahildir.</p>
+    <details className="mt-4">
+      <summary className="cursor-pointer">Bağlantı kurulumu</summary>
+      <p className="my-2">Bu bilgiler yalnız yönetici içindir. Kopyalamak bağlantıyı etkinleştirmez.</p>
+      <p className="break-all">Google Ads HTTPS · vke-ads · https://www.tarihivankahvaltievi.com/api/integrations/visits.csv</p>
+      <button type="button" className="underline py-2" onClick={() => copyKey("ads")}>Dosya parolasını kopyala</button>
+      <p className="break-all">Meta · https://www.tarihivankahvaltievi.com/api/integrations/whatsapp</p>
+      <button type="button" className="underline py-2" onClick={() => copyKey("meta")}>Doğrulama kodunu kopyala</button>
+      <p role="status">{message}</p>
+    </details>
   </details>;
 }

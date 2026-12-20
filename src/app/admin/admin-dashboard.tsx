@@ -299,10 +299,10 @@ export function AdminDashboard({
     } catch { showMessage("error", "Ziyaret sonucu kaydedilemedi"); }
   };
 
-  const markWhatsapp = async (id: string, whatsappReceived: boolean) => {
+  const markWhatsapp = async (id: string, whatsappReceived: boolean | "withdraw") => {
     try {
       const response = await fetch(`/api/reservations/${id}`, {
-        method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ whatsappReceived }),
+        method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(whatsappReceived === "withdraw" ? { withdraw: true } : { whatsappReceived }),
       });
       if (!response.ok) throw new Error();
       const result = await response.json();
@@ -1237,6 +1237,10 @@ export function AdminDashboard({
                               onChange={e => markWhatsapp(res.id, e.target.checked)} />
                             WhatsApp mesajı alındı
                           </label>
+                          {res.offline && <button type="button" className="text-sm underline"
+                            onClick={() => { if (confirm("Bu talebin reklam eşleştirmesini silip sonraki aktarımları durdurmak istiyor musunuz?")) void markWhatsapp(res.id, "withdraw"); }}>
+                            Reklam ölçüm iznini geri çek
+                          </button>}
                           {res.status === "confirmed" && res.date <= todayStr && (
                             <label className="flex flex-wrap items-center gap-2 text-sm text-gray-800 mt-3">
                               Ziyaret sonucu
