@@ -23,7 +23,7 @@ export function consentRecord(id: unknown, optIn: unknown, now = new Date()) {
 }
 
 export function visitFile(rows: Reservation[], now = Date.now()) {
-  const lines = ["Google Click ID,Conversion Name,Conversion Time,Order ID"];
+  const lines = ["Google Click ID,Conversion Name,Conversion Time,Order ID,RecordType"];
   const secret = key("click-v1");
   const order = key("visit-order");
   if (!secret || !order) throw Error("Integration disabled");
@@ -42,8 +42,11 @@ export function visitFile(rows: Reservation[], now = Date.now()) {
       if (!idPattern.test(id)) continue;
       const time = new Date(at).toISOString().slice(0,19).replace("T"," ") + "+00:00";
       const token = createHmac("sha256", order).update(r.id).digest("hex").slice(0,32);
-      lines.push([id, "VKE - Gelen Masa", time, token].join(","));
+      lines.push([id, "VKE - Gelen Masa", time, token, "visit"].join(","));
     } catch { /* Invalid or rotated records are never exported. */ }
   }
+  // Data Manager needs a nonempty source to read the columns. No click,
+  // event, time or order exists on the empty-feed status line.
+  if (lines.length === 1) lines.push(",,,,empty");
   return lines.join("\r\n") + "\r\n";
 }

@@ -12,6 +12,9 @@ assert.equal(consentRecord('=unsafe',true),undefined);
 assert.ok(!JSON.stringify(row).includes(click));
 const csv=visitFile([row],now);
 assert.ok(csv.includes(click));
+assert.match(visitFile([]), /\r\n,,,,empty\r\n$/);
+assert.match(csv, /,visit\r\n$/);
+assert.ok(!csv.includes(",empty"));
 assert.ok(!csv.includes('PRIVATE') && !csv.includes(id));
 assert.equal(csv,visitFile([row],now+1000));
 for(const changes of [{status:'cancelled'},{attendance:'no_show'},{source:'staff'},{offline:undefined},{offline:{...row.offline,sealed:'bad'}},{arrivedAt:undefined},{status:'pending'}]) {
