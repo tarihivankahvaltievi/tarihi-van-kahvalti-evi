@@ -29,6 +29,16 @@ import styles from "./reservation.module.css";
 import { OrderingGuide } from "../components/ordering-guide";
 import type { OrderingQuestion } from "../menu/ordering-questions";
 
+const seatingLabels = {
+  largeStove: { tr: "Büyük Soba", en: "Large Stove" },
+  smallStove: { tr: "Küçük Soba", en: "Small Stove" },
+  balcony: { tr: "Balkon", en: "Balcony" },
+  street: { tr: "Cadde", en: "Street" },
+  indoor: { tr: "İç Salon", en: "Indoor Dining Room" },
+  garden: { tr: "Bahçe", en: "Garden" },
+};
+type SeatingArea = keyof typeof seatingLabels;
+
 interface ReservationViewProps {
   locale?: SiteLocale;
   orderingQuestions: OrderingQuestion[];
@@ -104,10 +114,10 @@ export function ReservationView({
     initialService ? initialService : "breakfast",
   );
 
-  const [seatingArea, setSeatingArea] = useState<"indoor" | "street" | "balcony">("indoor");
+  const [seatingArea, setSeatingArea] = useState<SeatingArea>("indoor");
   const [date, setDate] = useState("");
   const [minDate, setMinDate] = useState("");
-  const [time, setTime] = useState("10:00");
+  const [time, setTime] = useState(reservationTimes[0]);
   const [guests, setGuests] = useState(2);
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
@@ -137,21 +147,6 @@ export function ReservationView({
     }, 30_000);
     return () => { clearTimeout(timer); clearInterval(interval); };
   }, []);
-
-  const seatingLabels: Record<"indoor" | "street" | "balcony", { tr: string; en: string }> = {
-    indoor: {
-      tr: "İç Salon (Mekân İçi)",
-      en: "Indoor Dining",
-    },
-    street: {
-      tr: "Zambak Sokak (Dış)",
-      en: "Outdoor Street",
-    },
-    balcony: {
-      tr: "Teras / Cam Kenarı",
-      en: "Terrace / Window",
-    },
-  };
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -694,12 +689,12 @@ Müsaitlik durumunu teyit edebilir misiniz? Teşekkürler.`;
                     id="form-guest-area"
                     name="seating-area"
                     value={seatingArea}
-                    onChange={(e) => setSeatingArea(e.target.value as "indoor" | "street" | "balcony")}
+                    onChange={(e) => setSeatingArea(e.target.value as SeatingArea)}
                     className={styles.select}
                   >
-                    <option value="indoor">{isEnglish ? "Indoor Dining Room" : "İç Salon (Varsayılan)"}</option>
-                    <option value="street">{isEnglish ? "Zambak Street (Outdoor)" : "Zambak Sokak (Dış)"}</option>
-                    <option value="balcony">{isEnglish ? "Terrace / Window" : "Teras / Cam Kenarı"}</option>
+                    {Object.entries(seatingLabels).map(([area, label]) => (
+                      <option key={area} value={area}>{isEnglish ? label.en : label.tr}</option>
+                    ))}
                   </select>
                 </div>
               </div>
